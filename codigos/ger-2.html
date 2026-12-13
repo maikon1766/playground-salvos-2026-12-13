@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerenciador de Variáveis</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;--bg4:#475569;
+  --borda:#475569;--texto:#f1f5f9;--texto2:#94a3b8;--texto3:#64748b;
+  --verde:#22c55e;--vermelho:#ef4444;--amarelo:#f59e0b;
+  --azul:#6366f1;--azul2:#818cf8;--rosa:#ec4899;
+  --r:10px;
+}
+body{background:var(--bg);color:var(--texto);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;min-height:100vh}
+
+/* HEADER */
+header{background:var(--bg2);border-bottom:1px solid var(--borda);padding:14px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:100}
+header h1{font-size:17px;color:var(--azul2);flex:1}
+.header-acoes{display:flex;gap:8px;flex-wrap:wrap}
+
+/* BOTÕES */
+.btn{padding:8px 14px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primario{background:var(--azul);color:#fff}.btn-primario:hover{opacity:.85}
+.btn-verde{background:var(--verde);color:#fff}.btn-verde:hover{opacity:.85}
+.btn-vermelho{background:var(--vermelho);color:#fff}.btn-vermelho:hover{opacity:.85}
+.btn-amarelo{background:var(--amarelo);color:#000}.btn-amarelo:hover{opacity:.85}
+.btn-ghost{background:transparent;color:var(--texto2);border:1px solid var(--borda)}.btn-ghost:hover{border-color:var(--azul);color:var(--azul2)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* LAYOUT */
+.container{max-width:900px;margin:0 auto;padding:16px}
+
+/* PROJETOS */
+.projetos-barra{display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.projetos-barra label{font-size:12px;color:var(--texto2);white-space:nowrap}
+#select-projeto{background:var(--bg2);border:1px solid var(--borda);color:var(--texto);padding:7px 12px;border-radius:var(--r);font-size:13px;outline:none;cursor:pointer;min-width:160px}
+#select-projeto:focus{border-color:var(--azul)}
+
+/* CARD PROJETO */
+.card{background:var(--bg2);border:1px solid var(--borda);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card-titulo{font-size:13px;font-weight:700;color:var(--texto2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+/* CAMPO NOME PROJETO */
+.projeto-nome-wrap{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+#campo-nome-projeto{background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:8px 12px;border-radius:var(--r);font-size:14px;font-weight:600;outline:none;flex:1;min-width:180px}
+#campo-nome-projeto:focus{border-color:var(--azul)}
+.badge-auto{font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(34,197,94,.15);color:var(--verde);border:1px solid var(--verde)}
+
+/* FILTRO / BUSCA */
+.barra-busca{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+#campo-busca{background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:8px 12px;border-radius:var(--r);font-size:13px;outline:none;flex:1;min-width:140px}
+#campo-busca:focus{border-color:var(--azul)}
+#campo-busca::placeholder{color:var(--texto3)}
+#select-tipo-filtro{background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:8px 10px;border-radius:var(--r);font-size:13px;outline:none;cursor:pointer}
+
+/* LISTA DE VARIÁVEIS */
+#lista-variaveis{display:flex;flex-direction:column;gap:8px}
+
+.var-item{background:var(--bg3);border:1px solid var(--borda);border-radius:var(--r);padding:10px 12px;display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:8px;align-items:center}
+@media(max-width:600px){.var-item{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto}}
+
+.var-tipo{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;cursor:help}
+.tipo-texto{background:rgba(99,102,241,.2)}
+.tipo-chave{background:rgba(245,158,11,.2)}
+.tipo-url{background:rgba(34,197,94,.2)}
+.tipo-numero{background:rgba(236,72,153,.2)}
+.tipo-bool{background:rgba(20,184,166,.2)}
+.tipo-json{background:rgba(168,85,247,.2)}
+.tipo-senha{background:rgba(239,68,68,.2)}
+
+.var-nome{background:var(--bg);border:1px solid var(--borda);color:var(--azul2);padding:7px 10px;border-radius:7px;font-size:12px;font-family:'Courier New',monospace;font-weight:700;outline:none;width:100%}
+.var-nome:focus{border-color:var(--azul)}
+
+.var-valor-wrap{position:relative;display:flex;align-items:center}
+.var-valor{background:var(--bg);border:1px solid var(--borda);color:var(--texto);padding:7px 32px 7px 10px;border-radius:7px;font-size:12px;font-family:'Courier New',monospace;outline:none;width:100%}
+.var-valor:focus{border-color:var(--azul)}
+.var-valor.oculto{-webkit-text-security:disc;text-security:disc}
+.btn-olho{position:absolute;right:6px;background:none;border:none;cursor:pointer;color:var(--texto3);font-size:14px;padding:2px}
+.btn-olho:hover{color:var(--texto)}
+
+.var-acoes{display:flex;gap:4px}
+
+.var-tipo-select{background:var(--bg);border:1px solid var(--borda);color:var(--texto2);padding:5px 6px;border-radius:6px;font-size:11px;outline:none;cursor:pointer}
+
+/* ADICIONAR */
+.add-wrap{background:var(--bg3);border:2px dashed var(--borda);border-radius:var(--r);padding:12px;margin-top:8px;display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center}
+@media(max-width:600px){.add-wrap{grid-template-columns:1fr 1fr;}}
+.add-input{background:var(--bg);border:1px solid var(--borda);color:var(--texto);padding:8px 12px;border-radius:var(--r);font-size:13px;font-family:'Courier New',monospace;outline:none;width:100%}
+.add-input:focus{border-color:var(--verde)}
+.add-input::placeholder{color:var(--texto3)}
+#add-tipo{background:var(--bg);border:1px solid var(--borda);color:var(--texto);padding:8px 10px;border-radius:var(--r);font-size:13px;outline:none;cursor:pointer}
+
+/* EXPORTAR */
+.export-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+
+/* IMPORTAR */
+.import-area{background:var(--bg3);border:2px dashed var(--borda);border-radius:var(--r);padding:20px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:10px}
+.import-area:hover,.import-area.drag{border-color:var(--azul);color:var(--azul2)}
+.import-area p{color:var(--texto2);font-size:13px;margin-top:6px}
+
+/* PRÉVIA */
+#area-previa{width:100%;min-height:120px;max-height:240px;background:var(--bg3);border:1px solid var(--borda);color:var(--verde);padding:12px;border-radius:var(--r);font-family:'Courier New',monospace;font-size:12px;resize:vertical;outline:none;line-height:1.6}
+
+/* VAZIO */
+.vazio{color:var(--texto3);text-align:center;padding:24px;font-size:13px}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:all .3s;z-index:999;pointer-events:none;white-space:nowrap}
+#toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--bg2);border:1px solid var(--borda);border-radius:var(--r);padding:20px;width:100%;max-width:420px}
+.modal h3{margin-bottom:14px;font-size:15px}
+.modal input,.modal textarea,.modal select{width:100%;background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:9px 12px;border-radius:var(--r);font-size:13px;outline:none;margin-bottom:10px}
+.modal input:focus,.modal textarea:focus{border-color:var(--azul)}
+.modal-acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+
+/* CONTADOR */
+.contador{font-size:11px;color:var(--texto3);margin-top:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗂️ Gerenciador de Variáveis</h1>
+  <div class="header-acoes">
+    <button class="btn btn-primario btn-sm" onclick="abrirModalProjeto()">➕ Novo projeto</button>
+    <button class="btn btn-ghost btn-sm" onclick="abrirImportar()">📥 Importar</button>
+    <span class="badge-auto" id="badge-auto" style="display:none">💾 Salvo</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SELETOR DE PROJETO -->
+  <div class="projetos-barra">
+    <label>Projeto:</label>
+    <select id="select-projeto" onchange="trocarProjeto(this.value)">
+      <option value="">— selecione —</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" onclick="renomearProjeto()" title="Renomear">✏️</button>
+    <button class="btn btn-vermelho btn-sm" onclick="apagarProjeto()" title="Apagar projeto">🗑️</button>
+  </div>
+
+  <!-- VARIÁVEIS -->
+  <div class="card" id="card-variaveis" style="display:none">
+    <div class="card-titulo">
+      🔑 Variáveis
+      <span id="contador-vars" class="contador"></span>
+    </div>
+
+    <!-- BUSCA -->
+    <div class="barra-busca">
+      <input type="text" id="campo-busca" placeholder="🔍 Buscar variável..." oninput="filtrar()">
+      <select id="select-tipo-filtro" onchange="filtrar()">
+        <option value="">Todos os tipos</option>
+        <option value="chave">🔑 Chave API</option>
+        <option value="url">🌐 URL</option>
+        <option value="texto">📝 Texto</option>
+        <option value="numero">🔢 Número</option>
+        <option value="bool">✅ Booleano</option>
+        <option value="json">📦 JSON</option>
+        <option value="senha">🔒 Senha</option>
+      </select>
+    </div>
+
+    <!-- LISTA -->
+    <div id="lista-variaveis">
+      <div class="vazio">Nenhuma variável ainda. Adicione abaixo ⬇️</div>
+    </div>
+
+    <!-- ADICIONAR -->
+    <div class="add-wrap" style="margin-top:12px">
+      <input type="text" class="add-input" id="add-nome" placeholder="NOME_VARIAVEL" onkeydown="enterAdicionar(event)">
+      <input type="text" class="add-input" id="add-valor" placeholder="valor..." onkeydown="enterAdicionar(event)">
+      <select id="add-tipo">
+        <option value="texto">📝 Texto</option>
+        <option value="chave">🔑 Chave API</option>
+        <option value="url">🌐 URL</option>
+        <option value="numero">🔢 Número</option>
+        <option value="bool">✅ Bool</option>
+        <option value="json">📦 JSON</option>
+        <option value="senha">🔒 Senha</option>
+      </select>
+      <button class="btn btn-verde" onclick="adicionarVariavel()">➕ Adicionar</button>
+    </div>
+  </div>
+
+  <!-- EXPORTAR -->
+  <div class="card" id="card-exportar" style="display:none">
+    <div class="card-titulo">💾 Exportar</div>
+    <div class="export-grid">
+      <button class="btn btn-ghost" onclick="exportar('env')">📄 .env</button>
+      <button class="btn btn-ghost" onclick="exportar('json')">📦 JSON</button>
+      <button class="btn btn-ghost" onclick="exportar('js')">🟨 .js (export)</button>
+      <button class="btn btn-ghost" onclick="exportar('ts')">🔷 .ts (export)</button>
+      <button class="btn btn-ghost" onclick="exportar('yaml')">📋 YAML</button>
+      <button class="btn btn-ghost" onclick="exportar('sh')">🐚 Shell (.sh)</button>
+      <button class="btn btn-ghost" onclick="exportar('docker')">🐳 Docker Compose</button>
+      <button class="btn btn-primario" onclick="exportarTodosProjetos()">📦 Exportar TUDO</button>
+    </div>
+    <div style="margin-top:12px">
+      <div class="card-titulo" style="margin-bottom:8px">👁️ Prévia</div>
+      <textarea id="area-previa" readonly></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-ghost btn-sm" onclick="copiarPrevia()">📋 Copiar</button>
+        <select id="select-formato-previa" onchange="atualizarPrevia()" style="background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:5px 8px;border-radius:6px;font-size:12px;outline:none">
+          <option value="env">.env</option>
+          <option value="json">JSON</option>
+          <option value="js">JS</option>
+          <option value="ts">TS</option>
+          <option value="yaml">YAML</option>
+          <option value="sh">Shell</option>
+          <option value="docker">Docker</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL NOVO PROJETO -->
+<div class="modal-bg" id="modal-projeto" style="display:none">
+  <div class="modal">
+    <h3>📁 Novo projeto</h3>
+    <input type="text" id="modal-nome-projeto" placeholder="Ex: Meu Chat, SK Jurídico, API Keys..." onkeydown="if(event.key==='Enter')confirmarProjeto()">
+    <div style="margin-bottom:10px">
+      <label style="font-size:12px;color:var(--texto2);display:block;margin-bottom:6px">Tipo de projeto (opcional)</label>
+      <select id="modal-tipo-projeto" style="width:100%;background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:9px 12px;border-radius:var(--r);font-size:13px;outline:none">
+        <option value="">Em branco</option>
+        <option value="node">Node.js / Express</option>
+        <option value="react">React / Vite</option>
+        <option value="python">Python / FastAPI</option>
+        <option value="docker">Docker Compose</option>
+        <option value="supabase">Supabase</option>
+        <option value="ai">Projeto de IA (chaves de API)</option>
+      </select>
+    </div>
+    <div class="modal-acoes">
+      <button class="btn btn-ghost" onclick="fecharModal('modal-projeto')">Cancelar</button>
+      <button class="btn btn-verde" onclick="confirmarProjeto()">✅ Criar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR -->
+<div class="modal-bg" id="modal-importar" style="display:none">
+  <div class="modal" style="max-width:500px">
+    <h3>📥 Importar variáveis</h3>
+    <div class="import-area" id="drop-area" onclick="document.getElementById('input-importar').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropArquivo(event)">
+      📂 Clique ou arraste um arquivo aqui
+      <p>.env · .json · .js · .ts · .yaml · .sh</p>
+    </div>
+    <input type="file" id="input-importar" style="display:none" accept=".env,.json,.js,.ts,.yaml,.yml,.sh,.txt" onchange="importarArquivo(this.files[0])">
+    <div style="margin-bottom:8px;font-size:12px;color:var(--texto2)">Ou cole o conteúdo:</div>
+    <textarea id="area-importar" placeholder="Cole aqui o conteúdo do .env, JSON, etc..." style="width:100%;height:120px;background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:10px;border-radius:var(--r);font-family:'Courier New',monospace;font-size:12px;outline:none;resize:vertical"></textarea>
+    <div style="margin-bottom:8px">
+      <label style="font-size:12px;color:var(--texto2)">Importar para projeto:</label>
+      <select id="select-projeto-importar" style="width:100%;background:var(--bg3);border:1px solid var(--borda);color:var(--texto);padding:8px;border-radius:var(--r);font-size:13px;outline:none;margin-top:4px">
+        <option value="_novo">➕ Criar novo projeto</option>
+      </select>
+    </div>
+    <div class="modal-acoes">
+      <button class="btn btn-ghost" onclick="fecharModal('modal-importar')">Cancelar</button>
+      <button class="btn btn-verde" onclick="confirmarImportar()">✅ Importar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────
+// ESTADO
+// ─────────────────────────────────────────
+let dados = {}; // { projetoId: { nome, tipo, vars: [{id,nome,valor,tipo,oculto}] } }
+let projetoAtual = null;
+let timerAuto = null;
+
+const TIPOS_ICONE = {
+  texto:'📝', chave:'🔑', url:'🌐', numero:'🔢', bool:'✅', json:'📦', senha:'🔒'
+};
+
+// ─────────────────────────────────────────
+// PERSISTÊNCIA
+// ─────────────────────────────────────────
+function carregar() {
+  try {
+    const salvo = localStorage.getItem('gerenciador_vars');
+    if (salvo) dados = JSON.parse(salvo);
+  } catch { dados = {}; }
+}
+
+function salvar() {
+  localStorage.setItem('gerenciador_vars', JSON.stringify(dados));
+  // Badge de salvo
+  const b = document.getElementById('badge-auto');
+  b.style.display = 'inline-block';
+  b.textContent = '💾 Salvo';
+  clearTimeout(timerAuto);
+  timerAuto = setTimeout(() => { b.style.display = 'none'; }, 2000);
+}
+
+function autoSalvar() {
+  clearTimeout(timerAuto);
+  timerAuto = setTimeout(() => {
+    salvar();
+  }, 600);
+}
+
+// ─────────────────────────────────────────
+// PROJETOS
+// ─────────────────────────────────────────
+function atualizarSelectProjeto() {
+  const sel = document.getElementById('select-projeto');
+  const selImp = document.getElementById('select-projeto-importar');
+  sel.innerHTML = '<option value="">— selecione —</option>';
+  selImp.innerHTML = '<option value="_novo">➕ Criar novo projeto</option>';
+
+  for (const [id, proj] of Object.entries(dados)) {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = proj.nome;
+    if (id === projetoAtual) opt.selected = true;
+    sel.appendChild(opt.cloneNode(true));
+    selImp.appendChild(opt);
+  }
+}
+
+function trocarProjeto(id) {
+  projetoAtual = id || null;
+  renderizarProjeto();
+}
+
+function abrirModalProjeto() {
+  document.getElementById('modal-nome-projeto').value = '';
+  document.getElementById('modal-tipo-projeto').value = '';
+  document.getElementById('modal-projeto').style.display = 'flex';
+  setTimeout(() => document.getElementById('modal-nome-projeto').focus(), 50);
+}
+
+function confirmarProjeto() {
+  const nome = document.getElementById('modal-nome-projeto').value.trim();
+  if (!nome) { toast('⚠️ Digite um nome'); return; }
+  const tipo = document.getElementById('modal-tipo-projeto').value;
+  const id = 'proj_' + Date.now();
+
+  dados[id] = { nome, tipo, vars: [] };
+
+  // Pré-popular com variáveis do tipo
+  const templates = {
+    node: [
+      { nome:'PORT', valor:'3000', tipo:'numero' },
+      { nome:'NODE_ENV', valor:'development', tipo:'texto' },
+      { nome:'DATABASE_URL', valor:'', tipo:'url' },
+    ],
+    react: [
+      { nome:'VITE_API_URL', valor:'http://localhost:3000', tipo:'url' },
+      { nome:'VITE_APP_NAME', valor:'Meu App', tipo:'texto' },
+    ],
+    python: [
+      { nome:'DEBUG', valor:'True', tipo:'bool' },
+      { nome:'SECRET_KEY', valor:'', tipo:'senha' },
+      { nome:'DATABASE_URL', valor:'', tipo:'url' },
+    ],
+    docker: [
+      { nome:'POSTGRES_USER', valor:'admin', tipo:'texto' },
+      { nome:'POSTGRES_PASSWORD', valor:'', tipo:'senha' },
+      { nome:'POSTGRES_DB', valor:'meudb', tipo:'texto' },
+    ],
+    supabase: [
+      { nome:'SUPABASE_URL', valor:'', tipo:'url' },
+      { nome:'SUPABASE_ANON_KEY', valor:'', tipo:'chave' },
+      { nome:'SUPABASE_SERVICE_KEY', valor:'', tipo:'chave' },
+    ],
+    ai: [
+      { nome:'OPENAI_API_KEY', valor:'', tipo:'chave' },
+      { nome:'GEMINI_API_KEY', valor:'', tipo:'chave' },
+      { nome:'ANTHROPIC_API_KEY', valor:'', tipo:'chave' },
+      { nome:'GROQ_API_KEY', valor:'', tipo:'chave' },
+      { nome:'OLLAMA_URL', valor:'http://localhost:11434', tipo:'url' },
+    ]
+  };
+
+  if (templates[tipo]) {
+    dados[id].vars = templates[tipo].map(v => ({ ...v, id: gerarId(), oculto: v.tipo === 'senha' || v.tipo === 'chave' }));
+  }
+
+  salvar();
+  projetoAtual = id;
+  atualizarSelectProjeto();
+  renderizarProjeto();
+  fecharModal('modal-projeto');
+  toast('✅ Projeto "' + nome + '" criado!');
+}
+
+function renomearProjeto() {
+  if (!projetoAtual || !dados[projetoAtual]) { toast('⚠️ Selecione um projeto'); return; }
+  const novo = prompt('Novo nome:', dados[projetoAtual].nome);
+  if (!novo || !novo.trim()) return;
+  dados[projetoAtual].nome = novo.trim();
+  salvar();
+  atualizarSelectProjeto();
+  toast('✅ Renomeado!');
+}
+
+function apagarProjeto() {
+  if (!projetoAtual || !dados[projetoAtual]) { toast('⚠️ Selecione um projeto'); return; }
+  if (!confirm('Apagar projeto "' + dados[projetoAtual].nome + '"? Todas as variáveis serão perdidas.')) return;
+  delete dados[projetoAtual];
+  projetoAtual = null;
+  salvar();
+  atualizarSelectProjeto();
+  renderizarProjeto();
+  toast('🗑️ Projeto apagado');
+}
+
+// ─────────────────────────────────────────
+// VARIÁVEIS
+// ─────────────────────────────────────────
+function gerarId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+function adicionarVariavel() {
+  if (!projetoAtual || !dados[projetoAtual]) { toast('⚠️ Selecione ou crie um projeto'); return; }
+  const nome = document.getElementById('add-nome').value.trim().toUpperCase().replace(/\s+/g,'_');
+  const valor = document.getElementById('add-valor').value;
+  const tipo = document.getElementById('add-tipo').value;
+  if (!nome) { toast('⚠️ Digite o nome da variável'); document.getElementById('add-nome').focus(); return; }
+
+  dados[projetoAtual].vars.push({
+    id: gerarId(), nome, valor, tipo,
+    oculto: tipo === 'senha' || tipo === 'chave'
+  });
+
+  document.getElementById('add-nome').value = '';
+  document.getElementById('add-valor').value = '';
+  document.getElementById('add-nome').focus();
+
+  autoSalvar();
+  renderizarLista();
+  atualizarPrevia();
+  toast('✅ Variável adicionada!');
+}
+
+function enterAdicionar(e) {
+  if (e.key === 'Enter') adicionarVariavel();
+}
+
+function atualizarVariavel(id, campo, valor) {
+  if (!projetoAtual) return;
+  const v = dados[projetoAtual].vars.find(x => x.id === id);
+  if (!v) return;
+  if (campo === 'nome') valor = valor.toUpperCase().replace(/\s+/g,'_');
+  v[campo] = valor;
+  autoSalvar();
+  atualizarPrevia();
+}
+
+function apagarVariavel(id) {
+  if (!projetoAtual) return;
+  dados[projetoAtual].vars = dados[projetoAtual].vars.filter(x => x.id !== id);
+  autoSalvar();
+  renderizarLista();
+  atualizarPrevia();
+  toast('🗑️ Variável removida');
+}
+
+function toggleOculto(id) {
+  if (!projetoAtual) return;
+  const v = dados[projetoAtual].vars.find(x => x.id === id);
+  if (!v) return;
+  v.oculto = !v.oculto;
+  const campo = document.getElementById('val-' + id);
+  const btn = document.getElementById('olho-' + id);
+  if (campo) campo.classList.toggle('oculto', v.oculto);
+  if (btn) btn.textContent = v.oculto ? '👁️' : '🙈';
+}
+
+function duplicarVariavel(id) {
+  if (!projetoAtual) return;
+  const v = dados[projetoAtual].vars.find(x => x.id === id);
+  if (!v) return;
+  const nova = { ...v, id: gerarId(), nome: v.nome + '_COPIA' };
+  dados[projetoAtual].vars.push(nova);
+  autoSalvar();
+  renderizarLista();
+  atualizarPrevia();
+  toast('📋 Duplicada!');
+}
+
+// ─────────────────────────────────────────
+// FILTRAR
+// ─────────────────────────────────────────
+function filtrar() {
+  renderizarLista();
+}
+
+function getVarsFiltradas() {
+  if (!projetoAtual || !dados[projetoAtual]) return [];
+  const busca = document.getElementById('campo-busca').value.toLowerCase();
+  const tipo = document.getElementById('select-tipo-filtro').value;
+  return dados[projetoAtual].vars.filter(v => {
+    const matchBusca = !busca || v.nome.toLowerCase().includes(busca) || v.valor.toLowerCase().includes(busca);
+    const matchTipo = !tipo || v.tipo === tipo;
+    return matchBusca && matchTipo;
+  });
+}
+
+// ─────────────────────────────────────────
+// RENDERIZAR
+// ─────────────────────────────────────────
+function renderizarProjeto() {
+  const temProjeto = projetoAtual && dados[projetoAtual];
+  document.getElementById('card-variaveis').style.display = temProjeto ? 'block' : 'none';
+  document.getElementById('card-exportar').style.display = temProjeto ? 'block' : 'none';
+  if (temProjeto) {
+    renderizarLista();
+    atualizarPrevia();
+  }
+}
+
+function renderizarLista() {
+  const lista = document.getElementById('lista-variaveis');
+  const vars = getVarsFiltradas();
+  const total = dados[projetoAtual]?.vars?.length || 0;
+
+  document.getElementById('contador-vars').textContent = `${total} variável(is)`;
+
+  if (vars.length === 0) {
+    lista.innerHTML = '<div class="vazio">' + (total === 0 ? 'Nenhuma variável ainda. Adicione abaixo ⬇️' : '🔍 Nenhuma variável encontrada') + '</div>';
+    return;
+  }
+
+  lista.innerHTML = vars.map(v => `
+    <div class="var-item">
+      <div class="var-tipo tipo-${v.tipo}" title="${v.tipo}">${TIPOS_ICONE[v.tipo]||'📝'}</div>
+
+      <input class="var-nome" type="text" value="${escHtml(v.nome)}"
+        onchange="atualizarVariavel('${v.id}','nome',this.value)"
+        title="Nome da variável">
+
+      <div class="var-valor-wrap">
+        <input class="var-valor ${v.oculto?'oculto':''}" type="text" id="val-${v.id}"
+          value="${escHtml(v.valor)}"
+          onchange="atualizarVariavel('${v.id}','valor',this.value)"
+          placeholder="valor..."
+          title="Valor">
+        <button class="btn-olho" id="olho-${v.id}" onclick="toggleOculto('${v.id}')" title="Mostrar/ocultar">
+          ${v.oculto?'👁️':'🙈'}
+        </button>
+      </div>
+
+      <select class="var-tipo-select" onchange="atualizarVariavel('${v.id}','tipo',this.value)" title="Tipo">
+        ${['texto','chave','url','numero','bool','json','senha'].map(t =>
+          `<option value="${t}" ${v.tipo===t?'selected':''}>${TIPOS_ICONE[t]} ${t}</option>`
+        ).join('')}
+      </select>
+
+      <div class="var-acoes">
+        <button class="btn btn-ghost btn-sm" onclick="duplicarVariavel('${v.id}')" title="Duplicar">📋</button>
+        <button class="btn btn-vermelho btn-sm" onclick="apagarVariavel('${v.id}')" title="Apagar">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(txt) {
+  return String(txt||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─────────────────────────────────────────
+// EXPORTAR
+// ─────────────────────────────────────────
+function gerarConteudo(formato, vars) {
+  const nome = dados[projetoAtual]?.nome || 'projeto';
+  const data = new Date().toLocaleDateString('pt-BR');
+
+  switch (formato) {
+    case 'env':
+      return `# ${nome} — gerado em ${data}\n\n` +
+        vars.map(v => `${v.nome}=${v.valor}`).join('\n');
+
+    case 'json':
+      const obj = {};
+      vars.forEach(v => obj[v.nome] = v.valor);
+      return JSON.stringify(obj, null, 2);
+
+    case 'js':
+      return `// ${nome} — gerado em ${data}\n\n` +
+        vars.map(v => `export const ${v.nome} = ${JSON.stringify(v.valor)};`).join('\n');
+
+    case 'ts':
+      const tipoTS = v => v.tipo === 'numero' ? 'number' : v.tipo === 'bool' ? 'boolean' : 'string';
+      return `// ${nome} — gerado em ${data}\n\n` +
+        vars.map(v => `export const ${v.nome}: ${tipoTS(v)} = ${JSON.stringify(v.valor)};`).join('\n');
+
+    case 'yaml':
+      return `# ${nome} — gerado em ${data}\n\n` +
+        vars.map(v => `${v.nome}: "${v.valor}"`).join('\n');
+
+    case 'sh':
+      return `#!/bin/bash\n# ${nome} — gerado em ${data}\n\n` +
+        vars.map(v => `export ${v.nome}="${v.valor}"`).join('\n');
+
+    case 'docker':
+      return `# ${nome} — gerado em ${data}\nversion: '3.8'\nservices:\n  app:\n    environment:\n` +
+        vars.map(v => `      - ${v.nome}=${v.valor}`).join('\n');
+
+    default: return '';
+  }
+}
+
+function exportar(formato) {
+  if (!projetoAtual || !dados[projetoAtual]) { toast('⚠️ Selecione um projeto'); return; }
+  const vars = dados[projetoAtual].vars;
+  if (vars.length === 0) { toast('⚠️ Nenhuma variável para exportar'); return; }
+
+  const conteudo = gerarConteudo(formato, vars);
+  const exts = { env:'.env', json:'.json', js:'.js', ts:'.ts', yaml:'.yaml', sh:'.sh', docker:'docker-compose.yml' };
+  const nomeProjeto = dados[projetoAtual].nome.replace(/[^a-z0-9]/gi,'-').toLowerCase();
+  const nomeArq = formato === 'docker' ? 'docker-compose.yml' : nomeProjeto + (exts[formato]||'.txt');
+
+  const blob = new Blob([conteudo], { type:'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nomeArq; a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Exportado como ' + nomeArq);
+}
+
+function exportarTodosProjetos() {
+  const tudo = JSON.stringify(dados, null, 2);
+  const blob = new Blob([tudo], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'todos-projetos-' + Date.now() + '.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('✅ Todos os projetos exportados!');
+}
+
+function atualizarPrevia() {
+  if (!projetoAtual || !dados[projetoAtual]) return;
+  const formato = document.getElementById('select-formato-previa').value;
+  const vars = dados[projetoAtual].vars;
+  document.getElementById('area-previa').value = vars.length > 0 ? gerarConteudo(formato, vars) : '# Nenhuma variável ainda';
+}
+
+function copiarPrevia() {
+  const txt = document.getElementById('area-previa').value;
+  navigator.clipboard.writeText(txt).then(() => toast('✅ Copiado!')).catch(() => {
+    document.getElementById('area-previa').select();
+    document.execCommand('copy');
+    toast('✅ Copiado!');
+  });
+}
+
+// ─────────────────────────────────────────
+// IMPORTAR
+// ─────────────────────────────────────────
+function abrirImportar() {
+  atualizarSelectProjeto();
+  document.getElementById('area-importar').value = '';
+  document.getElementById('modal-importar').style.display = 'flex';
+}
+
+function dragOver(e) { e.preventDefault(); document.getElementById('drop-area').classList.add('drag'); }
+function dragLeave() { document.getElementById('drop-area').classList.remove('drag'); }
+function dropArquivo(e) {
+  e.preventDefault();
+  dragLeave();
+  const arq = e.dataTransfer.files[0];
+  if (arq) importarArquivo(arq);
+}
+
+function importarArquivo(arq) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('area-importar').value = e.target.result;
+    toast('✅ Arquivo carregado — clique em Importar');
+  };
+  reader.readAsText(arq, 'utf-8');
+  document.getElementById('input-importar').value = '';
+}
+
+function confirmarImportar() {
+  const conteudo = document.getElementById('area-importar').value.trim();
+  if (!conteudo) { toast('⚠️ Cole ou importe um arquivo'); return; }
+
+  const destino = document.getElementById('select-projeto-importar').value;
+  const vars = parsearVariaveis(conteudo);
+
+  if (vars.length === 0) { toast('⚠️ Nenhuma variável encontrada no conteúdo'); return; }
+
+  let pid = destino;
+  if (destino === '_novo') {
+    pid = 'proj_' + Date.now();
+    dados[pid] = { nome: 'Importado ' + new Date().toLocaleDateString('pt-BR'), tipo: '', vars: [] };
+  }
+
+  dados[pid].vars.push(...vars);
+  projetoAtual = pid;
+  salvar();
+  atualizarSelectProjeto();
+  document.getElementById('select-projeto').value = pid;
+  renderizarProjeto();
+  fecharModal('modal-importar');
+  toast(`✅ ${vars.length} variável(is) importada(s)!`);
+}
+
+function parsearVariaveis(txt) {
+  const vars = [];
+
+  // Tentar JSON
+  try {
+    const obj = JSON.parse(txt);
+    // JSON de backup completo (todos projetos)
+    if (obj && typeof obj === 'object' && Object.values(obj)[0]?.vars) {
+      // É um backup completo — importar tudo
+      for (const [id, proj] of Object.entries(obj)) {
+        const nid = 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2,5);
+        dados[nid] = { ...proj };
+      }
+      salvar();
+      atualizarSelectProjeto();
+      fecharModal('modal-importar');
+      toast('✅ Backup completo importado!');
+      return [];
+    }
+    // JSON simples { CHAVE: valor }
+    for (const [k, v] of Object.entries(obj)) {
+      if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+        vars.push({ id: gerarId(), nome: String(k).toUpperCase(), valor: String(v), tipo: detectarTipo(k, String(v)), oculto: false });
+      }
+    }
+    return vars;
+  } catch {}
+
+  // .env / shell: CHAVE=valor ou export CHAVE=valor
+  const linhas = txt.split('\n');
+  for (const linha of linhas) {
+    const l = linha.trim();
+    if (!l || l.startsWith('#')) continue;
+    const match = l.match(/^(?:export\s+)?([A-Z_][A-Z0-9_]*)[\s=:]+["']?(.*)["']?$/i);
+    if (match) {
+      const nome = match[1].toUpperCase();
+      const valor = match[2].replace(/^["']|["']$/g,'').trim();
+      vars.push({ id: gerarId(), nome, valor, tipo: detectarTipo(nome, valor), oculto: false });
+    }
+  }
+
+  return vars;
+}
+
+function detectarTipo(nome, valor) {
+  const n = nome.toLowerCase();
+  if (n.includes('key') || n.includes('token') || n.includes('secret') || n.includes('api')) return 'chave';
+  if (n.includes('url') || n.includes('host') || n.includes('endpoint') || valor.startsWith('http')) return 'url';
+  if (n.includes('password') || n.includes('senha') || n.includes('pwd')) return 'senha';
+  if (valor === 'true' || valor === 'false' || valor === 'True' || valor === 'False') return 'bool';
+  if (!isNaN(valor) && valor !== '') return 'numero';
+  try { JSON.parse(valor); if (valor.startsWith('{') || valor.startsWith('[')) return 'json'; } catch {}
+  return 'texto';
+}
+
+// ─────────────────────────────────────────
+// MODAIS
+// ─────────────────────────────────────────
+function fecharModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+// Fechar modal clicando fora
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-bg')) {
+    e.target.style.display = 'none';
+  }
+});
+
+// ─────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────
+function toast(msg, tempo=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('vis');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('vis'), tempo);
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+function init() {
+  carregar();
+  atualizarSelectProjeto();
+  // Abrir último projeto se existir
+  const ids = Object.keys(dados);
+  if (ids.length > 0) {
+    projetoAtual = ids[ids.length - 1];
+    document.getElementById('select-projeto').value = projetoAtual;
+    renderizarProjeto();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

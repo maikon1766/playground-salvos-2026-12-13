@@ -1,0 +1,671 @@
+@echo off
+title Faxina PC
+cd /d "%~dp0"
+if not exist "%~dp0faxina-pc.ps1" (
+  echo.
+  echo  Tire os arquivos de dentro do ZIP primeiro: botao direito no zip, Extrair tudo.
+  echo.
+  pause
+  exit /b
+)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0faxina-pc.ps1"
+if errorlevel 1 pause
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mandar para o PC</title>
+<style>body{margin:0;background:#0f172a;color:#e6edf8;font:17px/1.5 system-ui,sans-serif;padding:16px}h1{font-size:21px}input{width:100%;box-sizing:border-box;background:#0b1222;color:#fff;border:1px solid #2b3a5c;border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+button,label.b{display:block;width:100%;box-sizing:border-box;text-align:center;background:#0369a1;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;margin:8px 0;cursor:pointer}
+.barra{height:12px;background:#0b1222;border-radius:9px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:#38bdf8}.mut{color:#9fb0cc;font-size:15px}#l div{font-size:14px;border-bottom:1px solid #22304e;padding:4px 0;word-break:break-all}</style></head><body>
+<h1>📲 Mandar arquivos para o computador</h1>
+<p class="mut">Os arquivos vão direto para o PC, pelo Wi-Fi da sua casa. Não passam pela internet.</p>
+<label>Código que aparece no painel do PC:</label><input id="c" inputmode="numeric" maxlength="6" placeholder="6 números">
+<label>Nome da pasta lá no PC (opcional):</label><input id="p" placeholder="ex.: Fotos, WhatsApp, Clientes">
+<label class="b">📂 Escolher arquivos<input type="file" id="f" multiple hidden></label>
+<p id="st" class="mut"></p><div class="barra"><i id="br"></i></div><div id="l"></div>
+<script>
+var $=function(s){return document.querySelector(s)};try{$('#c').value=localStorage.getItem('cod')||''}catch(e){}
+$('#f').onchange=async function(){var fs=[].slice.call(this.files);if(!fs.length)return;var c=$('#c').value.trim();if(c.length!==6){alert('Digite o código de 6 números que aparece no PC.');return}try{localStorage.setItem('cod',c)}catch(e){}
+var tot=fs.reduce(function(a,f){return a+f.size},0),feito=0,ok=0,ruim=0;
+for(var i=0;i<fs.length;i++){var f=fs[i];$('#st').textContent='Enviando '+(i+1)+' de '+fs.length+': '+f.name;
+ try{var r=await fetch('/celular/enviar',{method:'POST',headers:{'X-Codigo':c,'X-Nome':encodeURIComponent(f.name),'X-Pasta':encodeURIComponent($('#p').value.trim())},body:f});var j=await r.json();if(!r.ok||j.erro)throw new Error(j.erro||r.status);ok++;$('#l').insertAdjacentHTML('afterbegin','<div>✅ '+f.name.replace(/</g,'&lt;')+(j.pulado?' (já estava lá)':'')+'</div>')}
+ catch(e){ruim++;$('#l').insertAdjacentHTML('afterbegin','<div>⚠ '+f.name.replace(/</g,'&lt;')+' — '+String(e.message).replace(/</g,'&lt;')+'</div>');if(/Codigo|desligada/i.test(e.message))break}
+ feito+=f.size;$('#br').style.width=Math.round(feito/tot*100)+'%'}
+$('#st').textContent='Pronto: '+ok+' enviados'+(ruim?', '+ruim+' com problema':'')+'.';this.value=''};
+</script></body></html>
+﻿FAXINA PC - PAINEL 13/11
+
+COMO ABRIR
+1. Botao direito no zip > Extrair tudo  (IMPORTANTE: nao abra de dentro do zip).
+2. Dois cliques em ABRIR-FAXINA-PC.bat
+3. O Windows pergunta se pode abrir como administrador: clique SIM.
+4. O painel abre sozinho no navegador (Edge). A janela preta fica aberta: nao feche enquanto usa.
+
+O QUE TEM NO PAINEL
+Saude, Pastas, Programas, Repetidos, Limpar, Virus, HD e portas, Copiar para o HD,
+Receber do celular pelo Wi-Fi, Terminal de verdade e o Ajudante (IA) com microfone e voz natural (no Edge).
+
+O QUE ELE NUNCA FAZ
+Nao formata. Nao apaga seus documentos direto (vao para a Quarentena antes).
+Limpar sempre pergunta duas vezes. Tudo fica anotado em C:\Users\<voce>\Faxina-PC\registro.txt
+Se der erro: mande o registro.txt (ou um print) para o Claude.
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faxina PC</title>
+<style>
+:root{--f:#0f172a;--c:#16213a;--b:#2b3a5c;--t:#e6edf8;--m:#9fb0cc;--a:#38bdf8;--ok:#22c55e;--r:#ef4444;--y:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.45 system-ui,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--c);border-bottom:1px solid var(--b);padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}.chip{background:#0b1222;border:1px solid var(--b);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--m)}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px;background:#111a2e;border-bottom:1px solid var(--b)}
+nav button{background:transparent;color:var(--m);border:1px solid transparent;border-radius:10px;padding:7px 10px;font:inherit;cursor:pointer}
+nav button.on{background:var(--c);color:var(--t);border-color:var(--b)}
+main{display:grid;grid-template-columns:1fr 400px;gap:12px;padding:12px}@media(max-width:1000px){main{grid-template-columns:1fr}}
+section{display:none}section.on{display:block}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+button.b{background:#1e2b48;color:#fff;border:1px solid var(--b);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;margin:2px}
+button.b:hover{border-color:var(--a)}button.p{background:#0369a1}button.d{background:#7f1d1d}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 6px;border-bottom:1px solid #22304e;text-align:left;vertical-align:top}th{color:var(--m);font-weight:600}
+.n{text-align:right;white-space:nowrap}.mut{color:var(--m);font-size:14px}.ok{color:var(--ok)}.ruim{color:var(--r)}.at{color:var(--y)}
+.barra{height:10px;background:#0b1222;border-radius:9px;overflow:hidden}.barra i{display:block;height:100%;background:var(--a)}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0f18;border:1px solid #1d2840;border-radius:10px;padding:8px;font:13px/1.4 Consolas,monospace;max-height:55vh;overflow:auto;margin:6px 0}
+input[type=text],input[type=password],select,textarea{background:#0b1222;color:var(--t);border:1px solid var(--b);border-radius:10px;padding:8px;font:inherit;width:100%}
+textarea{min-height:64px;resize:vertical}
+#ia{position:sticky;top:110px;height:calc(100vh - 124px);display:flex;flex-direction:column}
+#log{flex:1;overflow:auto;padding-right:4px}
+.msg{border-radius:12px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word}.eu{background:#13324a}.ela{background:#1b2540}.sis{background:#2a2112;font-size:14px}
+.linha{display:flex;gap:6px;align-items:center}.linha>*{flex:1}.linha>button{flex:0 0 auto}
+a{color:var(--a)}a.lk{cursor:pointer;text-decoration:underline}
+.grupo{border:1px solid #22304e;border-radius:10px;padding:6px 8px;margin:6px 0}
+label.ck{display:block;font-size:14px;margin:2px 0;word-break:break-all}
+.grande{font-size:26px;font-weight:700}
+</style></head><body>
+<header><h1>🧹 Faxina PC</h1><span class="chip" id="v">v13/11</span><span class="chip" id="adm">…</span><span class="chip" id="livre">…</span>
+<span style="flex:1"></span><button class="b d" id="sair">⏻ Desligar painel</button></header>
+<nav id="abas">
+<button data-a="inicio" class="on">🏠 Início</button><button data-a="saude">🩺 Saúde</button><button data-a="pastas">📁 Pastas</button><button data-a="programas">🧩 Programas</button>
+<button data-a="repetidos">🔁 Repetidos</button><button data-a="limpar">🧽 Limpar</button><button data-a="virus">🛡️ Vírus</button><button data-a="hd">💽 HD e portas</button>
+<button data-a="ms">🪟 Microsoft</button><button data-a="copiar">📤 Copiar p/ HD</button><button data-a="celular">📲 Receber do celular</button><button data-a="terminal">⌨️ Terminal</button>
+</nav>
+<main>
+<div>
+<section data-p="inicio" class="on"><div class="card"><h3>Olá, Maikon 👋</h3>
+<p>Este painel é <b>seu</b> e roda <b>só neste computador</b>. Ele <b>só olha</b>, a não ser quando você aperta um botão de limpar — e aí ele pergunta duas vezes.</p>
+<p>👉 Comece por <b>🩺 Saúde</b>. Depois aperte <b>🤖 Perguntar à IA</b> para o ajudante te explicar em português o que ele viu.</p>
+<p class="mut">Nunca formata. Nunca apaga seus documentos direto: o que você escolher vai antes para a <b>Quarentena</b> (dá para devolver). Tudo fica anotado em <span id="casa"></span>\registro.txt</p>
+<p><button class="b p" data-ir="saude">🩺 Ver a saúde do PC</button></p></div></section>
+
+<section data-p="saude"><div class="card"><h3>🩺 Saúde do computador <button class="b" data-ia="saude">🤖 Perguntar à IA</button></h3><div id="saude-o" class="mut">Aperte para medir…</div><button class="b p" id="saude-ir">Medir agora</button></div></section>
+
+<section data-p="pastas"><div class="card"><h3>📁 O que ocupa espaço <button class="b" data-ia="pastas">🤖 Perguntar à IA</button></h3>
+<div class="linha"><input type="text" id="pasta-c" placeholder="pasta (vazio = a sua pasta de usuário)"><button class="b p" id="pasta-ir">Medir</button></div><div id="pastas-o" class="mut" style="margin-top:8px">Clique numa pasta para entrar nela.</div></div></section>
+
+<section data-p="programas"><div class="card"><h3>🧩 Programas instalados <button class="b" data-ia="programas">🤖 Perguntar à IA</button></h3>
+<p class="mut">A IA pode te dizer quais são importantes e quais dá para tirar. Para desinstalar, use o botão do Windows.</p>
+<button class="b p" id="prog-ir">Listar</button><button class="b" id="prog-win">Abrir "Programas e Recursos" do Windows</button><div id="prog-o"></div></div></section>
+
+<section data-p="repetidos"><div class="card"><h3>🔁 Arquivos repetidos <button class="b" data-ia="repetidos">🤖 Perguntar à IA</button></h3>
+<p class="mut">Procura em Documentos, Área de Trabalho e Downloads (ou na pasta que você escrever). Em cada grupo, o <b>mais antigo fica desmarcado</b>; os marcados vão para a Quarentena.</p>
+<div class="linha"><input type="text" id="rep-c" placeholder="pasta (vazio = Documentos, Área de Trabalho e Downloads)"><button class="b p" id="rep-ir">Procurar</button></div><div id="rep-o"></div></div></section>
+
+<section data-p="limpar"><div class="card"><h3>🧽 Limpar (sempre pergunta duas vezes)</h3><div id="limpar-o" class="mut">Carregando…</div></div></section>
+
+<section data-p="virus"><div class="card"><h3>🛡️ Vírus (Windows Defender) <button class="b" data-ia="virus">🤖 Perguntar à IA</button></h3><div id="virus-o" class="mut">…</div>
+<button class="b p" id="virus-ver">🔍 Fazer verificação rápida</button><button class="b" id="virus-at">Atualizar</button></div></section>
+
+<section data-p="hd"><div class="card"><h3>💽 HD, pendrive e aparelhos <button class="b" data-ia="hd">🤖 Perguntar à IA</button></h3><p class="mut">Ligue o HD externo e aperte <b>Olhar</b>. Se ele aparecer aqui mas sem letra, ou com problema, a IA te diz o que fazer.</p><button class="b p" id="hd-ir">Olhar</button><div id="hd-o"></div></div>
+<div class="card"><h3>🔌 Quem está usando a internet / portas abertas <button class="b" data-ia="portas">🤖 Perguntar à IA</button></h3><button class="b p" id="port-ir">Olhar</button><div id="port-o"></div></div></section>
+
+<section data-p="ms"><div class="card"><h3>🪟 Mandar no Windows <button class="b" data-ia="ms">🤖 Perguntar à IA</button></h3>
+<p class="mut">Aqui você desliga o que é da Microsoft e não precisa: a <b>telemetria</b> (dados que o Windows manda para a Microsoft), o <b>OneDrive</b> e pastas <b>compartilhadas</b> na rede. O antivírus fica ligado (ele é o que te protege).</p><div id="ms-o" class="mut">Carregando…</div></div></section>
+<section data-p="copiar"><div class="card"><h3>📤 Copiar uma pasta para o HD / pendrive</h3><p class="mut">Só <b>copia</b>. Nada sai deste computador. Se cair no meio, rode de novo: ele continua de onde parou.</p>
+<label>De qual pasta:</label><select id="cp-o"></select><input type="text" id="cp-o2" placeholder="…ou cole outra pasta aqui" style="margin-top:4px">
+<label>Para qual unidade:</label><select id="cp-d"></select>
+<p><button class="b p" id="cp-ir">Copiar</button><button class="b" id="cp-un">Atualizar unidades</button></p><pre id="cp-est" hidden></pre></div></section>
+
+<section data-p="celular"><div class="card"><h3>📲 Receber arquivos do celular pelo Wi-Fi</h3>
+<p class="mut">O celular e o computador precisam estar <b>no mesmo Wi-Fi</b>. Os arquivos vão direto para a pasta que você escolher, sem passar pelo navegador do PC nem pela internet.</p>
+<label>Guardar em:</label><input type="text" id="cel-p">
+<p><button class="b p" id="cel-lig">▶ Ligar a recepção</button><button class="b" id="cel-des">⏹ Desligar</button><button class="b" id="cel-abr">📂 Abrir a pasta</button></p><div id="cel-o"></div></div></section>
+
+<section data-p="terminal"><div class="card"><h3>⌨️ Terminal de verdade (PowerShell<span id="t-adm"></span>)</h3>
+<p class="mut">É um terminal real deste computador. O ajudante também pode sugerir comandos: aparece um botão ▶ Rodar e <b>você decide</b>.</p>
+<div class="linha"><input type="text" id="t-c" placeholder="ex.: Get-PSDrive"><button class="b p" id="t-ir">▶ Rodar</button></div><pre id="t-o">(a resposta aparece aqui)</pre><button class="b" data-ia="terminal">🤖 Perguntar à IA sobre a resposta</button></div></section>
+</div>
+
+<aside class="card" id="ia"><h3>🤖 Ajudante <button class="b" id="cfg">⚙️ Chave</button><button class="b" id="voz" hidden>🔊 Voz: não</button></h3>
+<div id="cfgbox" hidden><p class="mut">A chave fica <b>só neste PC</b> (não vai para lugar nenhum além da IA que você escolher). Groq e OpenRouter têm opção grátis. Ollama funciona sem internet, se estiver instalado.</p>
+<select id="prov"><option value="groq">Groq (grátis, rápido)</option><option value="openrouter">OpenRouter (modelos grátis)</option><option value="ollama">Ollama (no PC, sem chave)</option></select>
+<input type="password" id="chave" placeholder="cole a chave aqui" style="margin-top:4px"><input type="text" id="modelo" placeholder="modelo (pode deixar vazio)" style="margin-top:4px">
+<p><button class="b p" id="cfg-ok">Guardar</button></p></div>
+<div id="log"><div class="msg sis">Oi! Eu vejo o que o painel mede e posso sugerir comandos para o terminal — mas quem aperta ▶ Rodar é você. Aperte <b>🤖 Perguntar à IA</b> em qualquer aba, ou escreva aqui.</div></div>
+<div class="linha" style="margin-top:6px"><textarea id="q" placeholder="Pergunte… (Enter envia)"></textarea></div>
+<div class="linha"><button class="b" id="mic">🎤 Falar</button><button class="b p" id="env">Enviar</button></div>
+</aside>
+</main>
+<script>
+(function(){
+'use strict';
+var T=new URLSearchParams(location.search).get('t')||'';
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var arr=function(x){return x==null?[]:[].concat(x)};
+var gb=function(b){b=+b||0;return b>=1073741824?(b/1073741824).toFixed(1)+' GB':(b/1048576).toFixed(0)+' MB'};
+var ULT={}, INFO={};
+function api(p,b){return fetch(p,{method:'POST',headers:{'X-Token':T,'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){return r.json()}).then(function(j){if(j&&j.erro)throw new Error(j.erro);return j})}
+function carregando(el,t){el.innerHTML='<p class="at">⏳ '+(t||'Trabalhando… pode levar uns minutos.')+'</p>'}
+function erro(el,e){el.innerHTML='<p class="ruim">⚠ '+esc(e.message||e)+'</p>'}
+function sim2(txt){if(!confirm(txt+'\n\nConfirma?'))return false;return confirm('Tem certeza MESMO? (segunda confirmação)')}
+
+// abas
+function ir(a){$$('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.a===a)});$$('section').forEach(function(s){s.classList.toggle('on',s.dataset.p===a)});if(a==='limpar')limpar();if(a==='virus')virus();if(a==='copiar')unidades();if(a==='celular')celular();if(a==='ms')ms().catch(function(){});}
+$('#abas').onclick=function(e){var b=e.target.closest('button');if(b)ir(b.dataset.a)};
+document.body.addEventListener('click',function(e){var b=e.target.closest('[data-ir]');if(b)ir(b.dataset.ir)});
+
+function info(){return api('/api/info').then(function(i){INFO=i;$('#adm').textContent=i.admin?'🛡️ administrador':'⚠ sem administrador';$('#adm').className='chip '+(i.admin?'ok':'at');$('#livre').textContent='C: livre '+gb(i.livreC)+' de '+gb(i.totalC);$('#casa').textContent=i.casa;$('#t-adm').textContent=i.admin?' como administrador':'';if(!$('#cel-p').value)$('#cel-p').value=i.pastaCel;return i})}
+
+// saude
+$('#saude-ir').onclick=function(){var o=$('#saude-o');carregando(o,'Medindo… (1 a 3 minutos)');api('/api/saude').then(function(s){ULT.saude=s;var h='';
+ if(s.memoria)h+='<p>🧠 Memória: <b>'+gb(s.memoria.usado)+'</b> de '+gb(s.memoria.total)+' <span class="mut">· ligado desde '+esc(s.memoria.ligadoDesde)+'</span></p>';
+ h+='<p><b>Discos</b></p><table>'+arr(s.discos).map(function(d){return '<tr><td>'+esc(d.nome)+'</td><td>'+esc(d.tipo)+'</td><td class="'+(d.saude==='Healthy'?'ok':'ruim')+'">'+(d.saude==='Healthy'?'✅ saudável':'⚠ '+esc(d.saude))+'</td><td class="n">'+gb(d.tamanho)+'</td></tr>'}).join('')+'</table>';
+ h+=arr(s.unidades).map(function(u){var t=u.usado+u.livre,p=t?Math.round(u.usado/t*100):0;return '<p>'+esc(u.letra)+': '+gb(u.livre)+' livres de '+gb(t)+'<span class="barra" style="display:block"><i style="width:'+p+'%;background:'+(p>90?'var(--r)':'var(--a)')+'"></i></span></p>'}).join('');
+ var e=s.espaco||{};h+='<p><b>Dá para liberar</b> (aba 🧽 Limpar): hibernação '+gb(e.hibernacao)+' · temporários '+gb(e.temporarios)+' · lixeira '+gb(e.lixeira)+(e.windowsOld?' · Windows antigo '+gb(e.windowsOld):'')+(e.driveFS?' · <span class="at">sobra do Google Drive '+gb(e.driveFS)+' (pode ter arquivo perdido — pergunte à IA antes)</span>':'')+'</p>';
+ h+='<p><b>Antivírus:</b> '+(s.antivirus?(s.antivirus.ligado?'<span class="ok">✅ ligado</span>':'<span class="ruim">⚠ desligado</span>')+' · vacinas de '+esc(s.antivirus.vacinas):'não consegui ler')+'</p>';
+ h+='<p><b>Telemetria da Microsoft:</b> '+arr(s.telemetria).map(function(t){return esc(t.id)+' = '+esc(t.status)}).join(' · ')+'</p>';
+ h+='<p><b>Programas que mais gastam memória:</b> '+arr(s.programasMemoria).map(function(p){return esc(p.nome)+' ('+p.mb+' MB)'}).join(', ')+'</p>';
+ h+='<p><b>Ligam sozinhos com o Windows:</b> '+(arr(s.ligamSozinhos).map(function(p){return esc(p.nome)}).join(', ')||'nenhum')+'</p>';
+ h+='<p><b>Impressoras:</b> '+(arr(s.impressoras).map(function(p){return esc(p.nome)+' <span class="mut">('+esc(p.driver)+', '+esc(p.porta)+')</span>'}).join(' · ')||'nenhuma')+'</p>';
+ h+='<p><b>OneDrive:</b> '+(s.oneDriveRodando?'rodando':'não está rodando')+'</p>';
+ o.innerHTML=h;}).catch(function(e){erro(o,e)})};
+
+// pastas
+function pastas(p){var o=$('#pastas-o');carregando(o,'Medindo as pastas…');api('/api/pastas',{pasta:p||''}).then(function(r){ULT.pastas=r;$('#pasta-c').value=r.pasta;var tot=arr(r.pastas).reduce(function(a,x){return a+x.bytes},0)+(r.arquivosSoltos||0)||1;
+ var h='<p><b>'+esc(r.pasta)+'</b> '+(r.pai?'<a class="lk" data-p="'+esc(r.pai)+'">⬆ subir</a>':'')+' · <a class="lk" data-abrir="'+esc(r.pasta)+'">📂 abrir no Windows</a></p><table>';
+ h+=arr(r.pastas).map(function(x){return '<tr><td><a class="lk" data-p="'+esc(x.caminho)+'">📁 '+esc(x.nome)+'</a><span class="barra" style="display:block"><i style="width:'+Math.round(x.bytes/tot*100)+'%"></i></span></td><td class="n">'+gb(x.bytes)+'</td></tr>'}).join('');
+ h+='<tr><td class="mut">arquivos soltos aqui</td><td class="n">'+gb(r.arquivosSoltos)+'</td></tr></table>';
+ if(arr(r.grandes).length)h+='<p><b>Arquivos grandes (acima de 200 MB):</b></p><table>'+arr(r.grandes).map(function(g){return '<tr><td style="word-break:break-all">'+esc(g.caminho)+'</td><td class="n">'+gb(g.bytes)+'</td></tr>'}).join('')+'</table>';
+ o.innerHTML=h;}).catch(function(e){erro(o,e)})}
+$('#pasta-ir').onclick=function(){pastas($('#pasta-c').value.trim())};
+$('#pastas-o').onclick=function(e){var a=e.target.closest('[data-p]');if(a)pastas(a.dataset.p);var b=e.target.closest('[data-abrir]');if(b)api('/api/abrir',{pasta:b.dataset.abrir})};
+
+// programas
+$('#prog-ir').onclick=function(){var o=$('#prog-o');carregando(o,'Lendo a lista…');api('/api/programas').then(function(r){ULT.programas=r;var l=arr(r.programas);o.innerHTML='<p class="mut">'+l.length+' programas</p><table><tr><th>Programa</th><th>Fabricante</th><th class="n">Tamanho</th></tr>'+l.map(function(p){return '<tr><td>'+esc(p.nome)+' <span class="mut">'+esc(p.versao)+'</span></td><td class="mut">'+esc(p.fabricante)+'</td><td class="n">'+(p.mb?p.mb+' MB':'')+'</td></tr>'}).join('')+'</table>'}).catch(function(e){erro(o,e)})};
+$('#prog-win').onclick=function(){api('/api/programas-windows')};
+
+// repetidos
+$('#rep-ir').onclick=function(){var o=$('#rep-o');carregando(o,'Procurando repetidos… (pode levar vários minutos)');api('/api/repetidos',{pasta:$('#rep-c').value.trim()}).then(function(r){ULT.repetidos=r;var g=arr(r.grupos);
+ if(!g.length){o.innerHTML='<p class="ok">✅ Nenhum arquivo repetido encontrado.</p>';return}
+ o.innerHTML='<p><b>'+g.length+'</b> grupos. Mandando as cópias para a Quarentena, liberaria cerca de <b>'+gb(r.liberaria)+'</b> (quando você esvaziar a Quarentena).</p>'+g.slice(0,300).map(function(x){return '<div class="grupo"><span class="mut">'+gb(x.bytes)+' cada</span>'+arr(x.arquivos).map(function(a,i){return '<label class="ck"><input type="checkbox" '+(i?'checked':'')+' value="'+esc(a.caminho)+'"> '+esc(a.caminho)+' <span class="mut">('+esc(a.data)+')</span></label>'}).join('')+'</div>'}).join('')+'<p><button class="b p" id="rep-q">Mandar os marcados para a Quarentena</button></p>';
+ $('#rep-q').onclick=function(){var sel=$$('#rep-o input:checked').map(function(c){return c.value});if(!sel.length)return;if(!confirm('Mover '+sel.length+' arquivos para a Quarentena?\n(Eles saem do lugar, mas dá para devolver: ficam em '+INFO.casa+'\\Quarentena)'))return;api('/api/quarentena',{arquivos:sel}).then(function(q){alert('✅ '+q.movidos+' arquivos foram para a Quarentena.'+(arr(q.pulados).length?'\n'+arr(q.pulados).length+' ficaram onde estavam.':''));$('#rep-ir').click()}).catch(function(e){alert('⚠ '+e.message)})};
+}).catch(function(e){erro(o,e)})};
+
+// limpar
+function limpar(){var o=$('#limpar-o');carregando(o,'Medindo…');Promise.all([api('/api/saude'),api('/api/ver-quarentena')]).then(function(r){var e=r[0].espaco||{},q=r[1];ULT.saude=r[0];
+ var it=[['temporarios','🗑️ Arquivos temporários','Lixo que os programas deixam. Seguro.',e.temporarios],['hibernacao','😴 Hibernação','Desliga a opção Hibernar. Seguro. Para voltar: powercfg /h on',e.hibernacao],['lixeira','♻️ Esvaziar a Lixeira','Olhe antes se não tem arquivo de cliente lá!',e.lixeira],['quarentena','🧺 Esvaziar a Quarentena','O que você mandou para lá some de vez. ('+q.arquivos+' arquivos)',q.bytes]];
+ o.innerHTML='<table>'+it.map(function(x){return '<tr><td><b>'+x[1]+'</b><br><span class="mut">'+x[2]+'</span></td><td class="n">'+gb(x[3])+'</td><td><button class="b'+(x[0]==='lixeira'||x[0]==='quarentena'?' d':' p')+'" data-l="'+x[0]+'">Limpar</button></td></tr>'}).join('')+'</table><p><button class="b" id="lw">Abrir a Limpeza de Disco do Windows</button> <button class="b" id="lq">📂 Abrir a Quarentena</button> <button class="b" id="ll">📂 Abrir a Lixeira</button></p>';
+ $('#lw').onclick=function(){api('/api/limpeza-windows');alert('Na Limpeza de Disco: clique em "Limpar arquivos do sistema", marque tudo MENOS "Downloads" e clique OK.')};
+ $('#lq').onclick=function(){api('/api/abrir',{pasta:q.pasta})};$('#ll').onclick=function(){api('/api/terminal',{cmd:'Start-Process shell:RecycleBinFolder'})};
+ $$('#limpar-o [data-l]').forEach(function(b){b.onclick=function(){if(!sim2('Limpar: '+b.closest('tr').querySelector('b').textContent))return;b.disabled=true;b.textContent='⏳';api('/api/limpar',{oque:b.dataset.l,confirma:'SIM SIM'}).then(function(r){alert('✅ Pronto. Liberou cerca de '+gb(r.liberou)+'.');info();limpar()}).catch(function(e){alert('⚠ '+e.message);limpar()})}});
+}).catch(function(e){erro(o,e)})}
+
+// virus
+function virus(){var o=$('#virus-o');carregando(o,'Lendo o Defender…');api('/api/virus').then(function(v){ULT.virus=v;var a=arr(v.ameacas);
+ o.innerHTML='<p>Antivírus: '+(v.ligado?'<span class="ok">✅ ligado</span>':'<span class="ruim">⚠ desligado ou não consegui ler</span>')+' · proteção em tempo real: '+(v.tempoReal?'✅':'⚠')+'<br><span class="mut">vacinas de '+esc(v.vacinas)+' · última verificação rápida: '+esc(v.ultimaRapida)+'</span></p>'+(v.verificando?'<p class="at">Verificação: '+esc(v.verificando)+'</p>':'')+
+ (a.length?'<p class="ruim"><b>'+a.length+' ameaça(s) já encontradas:</b></p><table>'+a.map(function(x){return '<tr><td>'+esc(x.nome)+'</td><td class="mut">'+esc(x.quando)+'</td><td style="word-break:break-all;font-size:12px">'+arr(x.arquivos).map(esc).join('<br>')+'</td></tr>'}).join('')+'</table>':'<p class="ok">✅ Nenhuma ameaça registrada.</p>')}).catch(function(e){erro(o,e)})}
+$('#virus-at').onclick=virus;$('#virus-ver').onclick=function(){api('/api/virus-verificar').then(function(){alert('A verificação rápida começou (uns 5 a 15 minutos). Aperte "Atualizar" depois.');virus()}).catch(function(e){alert(e.message)})};
+
+// hd e portas
+$('#hd-ir').onclick=function(){var o=$('#hd-o');carregando(o);api('/api/hd').then(function(r){ULT.hd=r;
+ o.innerHTML='<p><b>Discos que o Windows enxerga</b></p><table><tr><th>#</th><th>Nome</th><th>Ligação</th><th>Estado</th><th class="n">Tamanho</th></tr>'+arr(r.discos).map(function(d){return '<tr><td>'+d.numero+'</td><td>'+esc(d.nome)+'</td><td>'+esc(d.conexao)+'</td><td class="'+(d.desligado||d.saude!=='Healthy'?'ruim':'ok')+'">'+esc(d.estado)+(d.desligado?' (DESLIGADO)':'')+' · '+esc(d.saude)+'</td><td class="n">'+gb(d.tamanho)+'</td></tr>'}).join('')+'</table>'+
+ '<p><b>Partes com letra</b></p><table>'+arr(r.volumes).map(function(v){return '<tr><td>'+(v.letra?esc(v.letra)+':':'<span class="at">sem letra</span>')+'</td><td>'+esc(v.nome)+'</td><td>'+esc(v.sistema)+' · '+esc(v.tipo)+'</td><td class="n">'+gb(v.livre)+' livres de '+gb(v.tamanho)+'</td></tr>'}).join('')+'</table>'+
+ (arr(r.comProblema).length?'<p class="ruim"><b>Aparelhos com problema:</b></p><table>'+arr(r.comProblema).map(function(p){return '<tr><td>'+esc(p.nome)+'</td><td>'+esc(p.classe)+'</td><td class="ruim">'+esc(p.status)+'</td></tr>'}).join('')+'</table>':'<p class="ok">✅ Nenhum aparelho com problema.</p>')}).catch(function(e){erro(o,e)})};
+$('#port-ir').onclick=function(){var o=$('#port-o');carregando(o);api('/api/portas').then(function(r){ULT.portas=r;o.innerHTML='<table><tr><th>Programa</th><th>O que faz</th><th>Onde</th></tr>'+arr(r.conexoes).map(function(c){return '<tr><td>'+esc(c.programa)+'</td><td>'+esc(c.estado)+' ('+c.vezes+'x)</td><td class="mut" style="font-size:12px">'+arr(c.portas).map(esc).join(', ')+'</td></tr>'}).join('')+'</table>'}).catch(function(e){erro(o,e)})};
+
+
+// microsoft
+function ms(acao,extra){var o=$('#ms-o');var b=Object.assign({acao:acao||'ver'},extra||{});return api('/api/ms',b).then(function(r){ULT.ms=r;var od=r.onedrive||{};
+ var tl=arr(r.telemetria),des=tl.length&&tl.every(function(t){return t.inicio==='Disabled'});
+ o.innerHTML='<p><b>📡 Telemetria:</b> '+(des?'<span class="ok">✅ desligada</span>':'<span class="at">ligada</span>')+' <span class="mut">('+tl.map(function(t){return esc(t.id)+'='+esc(t.status)}).join(', ')+')</span><br>'+(des?'<button class="b" data-ms="telemetria-religar">Religar</button>':'<button class="b p" data-ms="telemetria-desligar" data-dupla="Desligar a telemetria da Microsoft (dá para religar depois)">Desligar a telemetria</button>')+'</p>'+
+ '<p><b>☁️ OneDrive:</b> '+(od.rodando?'rodando':'parado')+' · '+(od.iniciaSozinho?'liga sozinho com o Windows':'não liga sozinho')+'<br><button class="b" data-ms="onedrive-parar">Parar agora</button><button class="b" data-ms="onedrive-nao-iniciar">Não ligar mais com o Windows</button><button class="b d" data-ms="onedrive-desinstalar" data-dupla="DESINSTALAR o OneDrive.\\n\\nANTES: os arquivos com nuvenzinha (só online) não ficam no PC. Se precisar deles, clique com o botão direito na pasta OneDrive > Sempre manter neste dispositivo, e espere ficar tudo com o check verde. Os arquivos que já estão no PC continuam na pasta.">Desinstalar o OneDrive</button></p>'+
+ '<p><b>🔗 Pastas compartilhadas na rede:</b> '+(arr(r.compartilhadas).length?'</p><table>'+arr(r.compartilhadas).map(function(c){return '<tr><td>'+esc(c.nome)+'</td><td class="mut">'+esc(c.pasta)+'</td><td><button class="b d" data-ms="compartilhamento-parar" data-nome="'+esc(c.nome)+'" data-dupla="Parar de compartilhar '+esc(c.nome)+' (a pasta e os arquivos continuam no PC)">Parar de compartilhar</button></td></tr>'}).join('')+'</table>':'<span class="ok">nenhuma ✅</span></p>');
+ $$('#ms-o [data-ms]').forEach(function(bt){bt.onclick=function(){var d=bt.dataset.dupla;if(d&&!sim2(d))return;bt.disabled=true;ms(bt.dataset.ms,{confirma:d?'SIM SIM':'',nome:bt.dataset.nome||''}).then(function(){alert('✅ Feito.')}).catch(function(e){alert('⚠ '+e.message);ms()})}});
+}).catch(function(e){erro(o,e);throw e})}
+
+// copiar
+var PASTAS_C=[['Documentos','Documents'],['Área de Trabalho','Desktop'],['Downloads','Downloads'],['Imagens','Pictures'],['Vídeos','Videos'],['OneDrive','OneDrive']];
+function unidades(){info().then(function(){$('#cp-o').innerHTML=PASTAS_C.map(function(p){return '<option value="'+esc(INFO.perfil+'\\'+p[1])+'">'+p[0]+'</option>'}).join('');return api('/api/saude')}).then(function(s){var u=arr(s.unidades).filter(function(x){return x.letra!=='C'});$('#cp-d').innerHTML=u.length?u.map(function(x){return '<option>'+esc(x.letra)+'</option>'}).join(''):'<option value="">(nenhum HD/pendrive — ligue e aperte Atualizar)</option>'}).catch(function(){})}
+$('#cp-un').onclick=unidades;
+$('#cp-ir').onclick=function(){var o=$('#cp-o2').value.trim()||$('#cp-o').value,d=$('#cp-d').value;if(!d){alert('Não achei HD/pendrive. Veja a aba 💽 HD e portas.');return}var nome=o.replace(/[\\\/]+$/,'').split(/[\\\/]/).pop();var dest=d+':\\Backup-PC-Maikon\\'+nome;api('/api/copiar',{origem:o,destino:dest}).then(function(){var p=$('#cp-est');p.hidden=false;p.textContent='Copiando para '+dest+' …';var t=setInterval(function(){api('/api/copia-estado').then(function(e){p.textContent='Estado: '+(e.estado==='Completed'?'✅ terminou':e.estado)+'\n\n'+e.fim;if(e.estado!=='Running')clearInterval(t)})},3000)}).catch(function(e){alert('⚠ '+e.message)})};
+
+// celular
+function celular(){info().then(function(i){var o=$('#cel-o');if(!i.wifi){o.innerHTML='<p class="at">⚠ Para receber do celular, o painel precisa estar como administrador. Feche e abra de novo clicando SIM.</p>';return}
+ o.innerHTML=i.recebendo?'<p class="ok"><b>✅ Recebendo.</b></p><p>No celular, abra o navegador e digite:</p>'+arr(i.ips).map(function(ip){return '<p class="grande">http://'+esc(ip)+':'+i.porta+'/celular</p>'}).join('')+'<p>Código: <span class="grande">'+esc(i.codigo)+'</span></p><p class="mut">Se não abrir no celular: confira se os dois estão no mesmo Wi-Fi.</p>':'<p class="mut">Recepção desligada.</p>'})}
+$('#cel-lig').onclick=function(){api('/api/recepcao',{ligar:true,pasta:$('#cel-p').value.trim()}).then(celular).catch(function(e){alert('⚠ '+e.message)})};
+$('#cel-des').onclick=function(){api('/api/recepcao',{ligar:false}).then(celular)};
+$('#cel-abr').onclick=function(){api('/api/abrir',{pasta:$('#cel-p').value.trim()})};
+
+// terminal
+function rodar(cmd){$('#t-c').value=cmd;ir('terminal');var o=$('#t-o');o.textContent='⏳ rodando: '+cmd;return api('/api/terminal',{cmd:cmd}).then(function(r){var s=r.saida||'(sem resposta — o comando rodou e não mostrou nada)';o.textContent='PS> '+cmd+'\n'+s;ULT.terminal={comando:cmd,saida:s};return s}).catch(function(e){o.textContent='⚠ '+e.message;return 'ERRO: '+e.message})}
+$('#t-ir').onclick=function(){rodar($('#t-c').value)};$('#t-c').onkeydown=function(e){if(e.key==='Enter')rodar(this.value)};
+
+// ---------- IA ----------
+var hist=[];
+var P={groq:{url:'https://api.groq.com/openai/v1/chat/completions',modelo:'llama-3.3-70b-versatile'},openrouter:{url:'https://openrouter.ai/api/v1/chat/completions',modelo:'meta-llama/llama-3.3-70b-instruct:free'},ollama:{url:'http://127.0.0.1:11434/v1/chat/completions',modelo:'llama3.2'}};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem('fx:'+k);localStorage.setItem('fx:'+k,v)}catch(e){return null}}
+$('#cfg').onclick=function(){var b=$('#cfgbox');b.hidden=!b.hidden;$('#prov').value=ls('prov')||'groq';$('#chave').value=ls('chave:'+$('#prov').value)||'';$('#modelo').value=ls('modelo:'+$('#prov').value)||''};
+$('#prov').onchange=function(){$('#chave').value=ls('chave:'+this.value)||'';$('#modelo').value=ls('modelo:'+this.value)||''};
+$('#cfg-ok').onclick=function(){var p=$('#prov').value;ls('prov',p);ls('chave:'+p,$('#chave').value.trim());ls('modelo:'+p,$('#modelo').value.trim());$('#cfgbox').hidden=true;add('sis','✅ Guardado. Pode perguntar.')};
+function sistema(){return 'Você é o Ajudante da Faxina PC do Maikon, advogado em MG. Ele não entende de computador, tem TDAH, está cansado e usa pouco as mãos.\n'+
+'REGRAS: português simples, frases curtas, UMA coisa por vez. Explique palavras técnicas. Nunca invente: se não souber, diga que não sabe.\n'+
+'Você TEM um terminal PowerShell REAL neste computador (administrador: '+(INFO.admin?'SIM':'NÃO')+'). Não é simulação. Para usar, escreva o comando num bloco ```powershell ... ``` — o Maikon vê um botão ▶ Rodar e decide. A resposta volta para você.\n'+
+'O computador é dele e ele quer resolver de verdade, não só ouvir. Comece olhando; depois PODE propor comandos que apagam ou desligam coisas (cache, temporários, restos de programas desinstalados, serviços e tarefas da Microsoft que não são necessários, programas que ligam sozinhos), sempre explicando antes em 1 frase o que o comando faz e se tem volta. Documentos, fotos e arquivos de cliente dele: nunca apague, mande para a Quarentena (aba 🔁 Repetidos). Nunca sugira formatar, apagar C:\\Windows ou Arquivos de Programas inteiros, nem desligar o antivírus/firewall (são a proteção dele). Telemetria e OneDrive: mande usar a aba 🪟 Microsoft.\n'+
+'Abas do painel: Saúde, Pastas, Programas, Repetidos, Limpar (temporários, hibernação, lixeira, quarentena — sempre pede SIM duas vezes), Vírus, HD e portas, Copiar p/ HD (só copia), Microsoft (telemetria, OneDrive, compartilhamento), Receber do celular (Wi-Fi), Terminal.\n'+
+'Contexto: PC '+esc(INFO.pc)+', '+esc(INFO.windows)+', C: livre '+gb(INFO.livreC)+'.\n'+
+'Termine SEMPRE com:\n📋 Situação\n✅ Feito: …\n❌ Não feito: …\n➡️ Próximo passo: (um só)';}
+function add(q,t){var d=document.createElement('div');d.className='msg '+q;if(q==='ela'){d.innerHTML=md(t)}else d.textContent=t;$('#log').appendChild(d);$('#log').scrollTop=1e9;return d}
+function md(t){var partes=String(t).split(/```(?:powershell|ps1|ps|cmd|bat)?\s*\n?([\s\S]*?)```/);var h='';for(var i=0;i<partes.length;i++){if(i%2){var c=partes[i].trim();h+='<pre>'+esc(c)+'</pre><button class="b p" data-rodar="'+esc(c)+'">▶ Rodar no terminal</button>'}else h+=esc(partes[i]).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}return h}
+$('#log').onclick=function(e){var b=e.target.closest('[data-rodar]');if(!b)return;var c=b.dataset.rodar;if(!confirm('Rodar este comando no computador?\n\n'+c))return;b.disabled=true;rodar(c).then(function(s){perguntar('Resultado do comando:\nPS> '+c+'\n'+String(s).slice(0,8000),true)})};
+function perguntar(texto,auto){var p=ls('prov')||'groq',k=ls('chave:'+p)||'';if(p!=='ollama'&&!k){add('sis','Primeiro aperte ⚙️ Chave e cole a chave da IA (Groq é grátis).');$('#cfgbox').hidden=false;return}
+ add(auto?'sis':'eu',auto?'📤 mandei o resultado para o ajudante':texto);hist.push({role:'user',content:texto});if(hist.length>16)hist=hist.slice(-16);
+ var d=add('ela','⏳ pensando…');var h={'Content-Type':'application/json'};if(k)h.Authorization='Bearer '+k;
+ fetch(P[p].url,{method:'POST',headers:h,body:JSON.stringify({model:ls('modelo:'+p)||P[p].modelo,messages:[{role:'system',content:sistema()}].concat(hist),temperature:0.3})}).then(function(r){return r.json()}).then(function(j){var t=j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content:('⚠ A IA respondeu com erro: '+JSON.stringify(j.error||j).slice(0,300));hist.push({role:'assistant',content:t});d.innerHTML=md(t);$('#log').scrollTop=1e9;falar(t)}).catch(function(e){d.innerHTML='⚠ Não consegui falar com a IA: '+esc(e.message)+(p==='ollama'?' (o Ollama está aberto?)':' (tem internet?)')})}
+$('#env').onclick=function(){var t=$('#q').value.trim();if(!t)return;$('#q').value='';perguntar(t)};
+$('#q').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#env').click()}};
+document.body.addEventListener('click',function(e){var b=e.target.closest('[data-ia]');if(!b)return;var k=b.dataset.ia,d=ULT[k];if(!d){alert('Primeiro aperte o botão da aba para medir/olhar.');return}var s=JSON.stringify(d);if(s.length>14000)s=s.slice(0,14000)+'…(cortei)';perguntar('Me explique o que o painel encontrou na aba "'+k+'" e o que eu devo fazer (uma coisa por vez):\n'+s)});
+
+// voz natural (so se existir uma voz natural; sem voz de robo)
+var VOZ=null,falando=ls('voz')==='1';
+function acharVoz(){var v=speechSynthesis.getVoices().filter(function(x){return /^pt(-|_)BR/i.test(x.lang)});VOZ=v.filter(function(x){return /Francisco|Antonio|Natural|Online/i.test(x.name)})[0]||null;$('#voz').hidden=!VOZ;$('#voz').textContent='🔊 Voz: '+(falando?'sim':'não')}
+if(window.speechSynthesis){acharVoz();speechSynthesis.onvoiceschanged=acharVoz}
+$('#voz').onclick=function(){falando=!falando;ls('voz',falando?'1':'0');acharVoz();if(!falando)speechSynthesis.cancel()};
+function falar(t){if(!falando||!VOZ)return;var s=String(t).replace(/```[\s\S]*?```/g,' (tem um comando na tela) ').replace(/[*#`>]/g,'').replace(/📋[\s\S]*$/,'');speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s.slice(0,1500));u.voice=VOZ;u.lang=VOZ.lang;speechSynthesis.speak(u)}
+// microfone
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)$('#mic').hidden=true;else $('#mic').onclick=function(){var r=new SR();r.lang='pt-BR';r.interimResults=false;$('#mic').textContent='🎙️ ouvindo…';r.onresult=function(e){$('#q').value+=(($('#q').value?' ':'')+e.results[0][0].transcript)};r.onend=function(){$('#mic').textContent='🎤 Falar'};r.start()};
+
+$('#sair').onclick=function(){if(!confirm('Desligar o painel?'))return;api('/api/sair').finally(function(){document.body.innerHTML='<p style="padding:30px;font-size:20px">✅ Painel desligado. Pode fechar esta aba e a janela preta.</p>'})};
+info().catch(function(e){document.body.insertAdjacentHTML('afterbegin','<p style="background:#7f1d1d;padding:10px;margin:0">⚠ '+esc(e.message)+' — feche e abra de novo pelo ABRIR-FAXINA-PC.bat</p>')});
+})();
+</script></body></html>
+﻿# FAXINA PC - PAINEL 13/11 (feito para o Maikon)
+# Liga um painel no navegador (so neste PC) com: Saude, Pastas, Programas, Repetidos, Virus, HD e portas,
+# Receber do celular pelo Wi-Fi, Terminal de verdade e o Ajudante (IA).
+# Nao instala nada. Nunca formata. Apagar so com SIM duas vezes, e documentos vao primeiro para a Quarentena.
+$ErrorActionPreference = 'Continue'
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+$Aqui = Split-Path -Parent $PSCommandPath
+$Casa = Join-Path $env:USERPROFILE 'Faxina-PC'
+New-Item -ItemType Directory -Force -Path $Casa | Out-Null
+$Registro = Join-Path $Casa 'registro.txt'
+function Log($t) { try { Add-Content -LiteralPath $Registro -Value ((Get-Date -Format 'dd/MM HH:mm:ss') + ' ' + $t) -Encoding UTF8 } catch {} }
+function SouAdmin {
+  $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+  return ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+if (-not (SouAdmin)) {
+  Write-Host ''
+  Write-Host '  Vou pedir permissao de ADMINISTRADOR. Na janela do Windows, clique em SIM.' -ForegroundColor Yellow
+  try {
+    Start-Process -FilePath 'powershell.exe' -Verb RunAs -ErrorAction Stop -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-File', ('"' + $PSCommandPath + '"'))
+    exit 0
+  } catch {
+    Write-Host '  Voce clicou Nao (ou o Windows nao deixou). Vou abrir assim mesmo, com menos poderes.' -ForegroundColor Yellow
+  }
+}
+
+$host.UI.RawUI.WindowTitle = 'Faxina PC - NAO FECHE esta janela enquanto usa o painel'
+$Token = -join ((48..57) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
+$Codigo = '{0:D6}' -f (Get-Random -Minimum 100000 -Maximum 999999)
+$script:Recebendo = $false
+$script:PastaCel = Join-Path $env:USERPROFILE 'Backup-Celular'
+$script:Jobs = @{}
+$Quarentena = Join-Path $Casa 'Quarentena'
+
+function GB($b) { if (-not $b) { $b = 0 }; return ('{0:N1} GB' -f ($b / 1GB)) }
+function Tam($p) {
+  if (-not (Test-Path -LiteralPath $p)) { return 0 }
+  $s = (Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+  if ($s) { return [double]$s } else { return 0 }
+}
+function Livre { return [double](Get-PSDrive -Name C).Free }
+function Lista($x) { return @($x | Where-Object { $_ -ne $null }) }
+
+# ---------- respostas ----------
+function Enviar($ctx, $code, [byte[]]$bytes, $tipo) {
+  $r = $ctx.Response
+  $r.StatusCode = $code
+  $r.ContentType = $tipo
+  $r.Headers['Cache-Control'] = 'no-store'
+  $r.ContentLength64 = $bytes.Length
+  $r.OutputStream.Write($bytes, 0, $bytes.Length)
+  $r.OutputStream.Close()
+}
+function Json($ctx, $obj, $code = 200) {
+  $s = ConvertTo-Json -InputObject $obj -Depth 6 -Compress
+  if (-not $s) { $s = 'null' }
+  Enviar $ctx $code ([Text.Encoding]::UTF8.GetBytes($s)) 'application/json; charset=utf-8'
+}
+function Corpo($ctx) {
+  $sr = New-Object IO.StreamReader($ctx.Request.InputStream, [Text.Encoding]::UTF8)
+  $t = $sr.ReadToEnd(); $sr.Close()
+  if ($t) { return ($t | ConvertFrom-Json) } else { return $null }
+}
+function Confirmado($b) { return ($b -and $b.confirma -eq 'SIM SIM') }
+function DentroDoUsuario($p) {
+  try { $f = [IO.Path]::GetFullPath($p) } catch { return $false }
+  return $f.StartsWith($env:USERPROFILE + '\', [StringComparison]::OrdinalIgnoreCase)
+}
+
+# ---------- informacoes ----------
+function Info {
+  $ips = Lista (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254*' } | ForEach-Object { $_.IPAddress })
+  $os = Get-CimInstance Win32_OperatingSystem
+  return @{ admin = (SouAdmin); pc = $env:COMPUTERNAME; usuario = $env:USERNAME; windows = $(if ($os) { $os.Caption } else { '' }); livreC = (Livre); totalC = [double]((Get-PSDrive -Name C).Used + (Livre)); codigo = $Codigo; porta = $script:Porta; ips = $ips; wifi = $script:WifiPossivel; recebendo = $script:Recebendo; pastaCel = $script:PastaCel; casa = $Casa; perfil = $env:USERPROFILE }
+}
+
+function Saude {
+  $os = Get-CimInstance Win32_OperatingSystem
+  $mem = $null
+  if ($os) { $mem = @{ usado = [double](($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) * 1KB); total = [double]($os.TotalVisibleMemorySize * 1KB); ligadoDesde = [string]$os.LastBootUpTime } }
+  $discos = Lista (Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object { @{ nome = $_.FriendlyName; tipo = [string]$_.MediaType; saude = [string]$_.HealthStatus; estado = [string]$_.OperationalStatus; tamanho = [double]$_.Size } })
+  $unid = Lista (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Used -or $_.Free } | ForEach-Object { @{ letra = $_.Name; usado = [double]$_.Used; livre = [double]$_.Free } })
+  $procs = Lista (Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 15 | ForEach-Object { @{ nome = $_.ProcessName; mb = [math]::Round($_.WorkingSet64 / 1MB) } })
+  $inicio = Lista (Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue | ForEach-Object { @{ nome = $_.Name; onde = $_.Location; comando = $_.Command } })
+  $mp = Get-MpComputerStatus -ErrorAction SilentlyContinue
+  $av = $null
+  if ($mp) { $av = @{ ligado = $mp.AntivirusEnabled; tempoReal = $mp.RealTimeProtectionEnabled; vacinas = [string]$mp.AntivirusSignatureLastUpdated; ultimaVerificacao = [string]$mp.QuickScanEndTime } }
+  $tele = Lista (foreach ($n in 'DiagTrack', 'dmwappushservice', 'WerSvc') { $s = Get-Service -Name $n -ErrorAction SilentlyContinue; if ($s) { @{ nome = $s.DisplayName; id = $n; status = [string]$s.Status; inicio = [string]$s.StartType } } })
+  $atual = Lista (Get-HotFix -ErrorAction SilentlyContinue | Sort-Object InstalledOn -Descending | Select-Object -First 5 | ForEach-Object { @{ id = $_.HotFixID; quando = [string]$_.InstalledOn } })
+  $impr = Lista (Get-Printer -ErrorAction SilentlyContinue | ForEach-Object { @{ nome = $_.Name; driver = $_.DriverName; porta = $_.PortName; status = [string]$_.PrinterStatus } })
+  $h = Get-Item -LiteralPath 'C:\hiberfil.sys' -Force -ErrorAction SilentlyContinue
+  $lix = 0; try { (New-Object -ComObject Shell.Application).NameSpace(10).Items() | ForEach-Object { $lix += $_.Size } } catch {}
+  $dfs = Join-Path $env:LOCALAPPDATA 'Google\DriveFS'
+  $od = Get-Process -Name OneDrive -ErrorAction SilentlyContinue
+  return @{ memoria = $mem; discos = $discos; unidades = $unid; programasMemoria = $procs; ligamSozinhos = $inicio; antivirus = $av; telemetria = $tele; atualizacoes = $atual; impressoras = $impr;
+    espaco = @{ hibernacao = $(if ($h) { [double]$h.Length } else { 0 }); temporarios = (Tam $env:TEMP); lixeira = [double]$lix; driveFS = (Tam $dfs); windowsOld = (Tam 'C:\Windows.old') }; oneDriveRodando = [bool]$od }
+}
+
+function Pastas($b) {
+  $p = $env:USERPROFILE
+  if ($b -and $b.pasta) { $p = [string]$b.pasta }
+  if (-not (Test-Path -LiteralPath $p)) { return @{ erro = 'Nao achei a pasta ' + $p } }
+  $itens = Lista (Get-ChildItem -LiteralPath $p -Directory -Force -ErrorAction SilentlyContinue | ForEach-Object { @{ nome = $_.Name; caminho = $_.FullName; bytes = (Tam $_.FullName) } })
+  $soltos = (Get-ChildItem -LiteralPath $p -File -Force -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+  $grandes = Lista (Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -gt 200MB } | Sort-Object Length -Descending | Select-Object -First 20 | ForEach-Object { @{ caminho = $_.FullName; bytes = [double]$_.Length } })
+  return @{ pasta = $p; pai = (Split-Path $p -Parent); pastas = Lista ($itens | Sort-Object { $_.bytes } -Descending); arquivosSoltos = [double]$soltos; grandes = $grandes }
+}
+
+function Programas {
+  $chaves = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  $vistos = @{}
+  $l = foreach ($k in $chaves) {
+    Get-ItemProperty -Path $k -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and -not $_.SystemComponent } | ForEach-Object {
+      if (-not $vistos.ContainsKey($_.DisplayName)) {
+        $vistos[$_.DisplayName] = 1
+        @{ nome = [string]$_.DisplayName; versao = [string]$_.DisplayVersion; fabricante = [string]$_.Publisher; mb = $(if ($_.EstimatedSize) { [math]::Round($_.EstimatedSize / 1024) } else { 0 }); instalado = [string]$_.InstallDate }
+      }
+    }
+  }
+  return @{ programas = Lista ($l | Sort-Object { $_.mb } -Descending) }
+}
+
+function Repetidos($b) {
+  $pastas = @([Environment]::GetFolderPath('MyDocuments'), [Environment]::GetFolderPath('Desktop'), (Join-Path $env:USERPROFILE 'Downloads'))
+  if ($b -and $b.pasta) { $pastas = @([string]$b.pasta) }
+  $arqs = foreach ($pp in $pastas) { Get-ChildItem -LiteralPath $pp -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -gt 100KB -and $_.FullName -notlike ($Quarentena + '*') } }
+  $grupos = @()
+  $sobra = 0
+  foreach ($g in ($arqs | Group-Object Length | Where-Object { $_.Count -gt 1 })) {
+    $porHash = $g.Group | ForEach-Object { [pscustomobject]@{ F = $_; H = (Get-FileHash -LiteralPath $_.FullName -Algorithm MD5 -ErrorAction SilentlyContinue).Hash } } | Where-Object { $_.H } | Group-Object H | Where-Object { $_.Count -gt 1 }
+    foreach ($h in $porHash) {
+      $fs = Lista ($h.Group | Sort-Object { $_.F.LastWriteTime } | ForEach-Object { @{ caminho = $_.F.FullName; data = $_.F.LastWriteTime.ToString('dd/MM/yyyy HH:mm') } })
+      $grupos += , @{ bytes = [double]$h.Group[0].F.Length; arquivos = $fs }
+      $sobra += $h.Group[0].F.Length * ($h.Count - 1)
+    }
+  }
+  return @{ pastas = $pastas; grupos = Lista ($grupos | Sort-Object { $_.bytes } -Descending); liberaria = [double]$sobra }
+}
+
+function ParaQuarentena($b) {
+  $dia = Join-Path $Quarentena (Get-Date -Format 'yyyy-MM-dd_HHmm')
+  New-Item -ItemType Directory -Force -Path $dia | Out-Null
+  $ok = 0; $pul = @()
+  foreach ($a in (Lista $b.arquivos)) {
+    $a = [string]$a
+    if (-not (DentroDoUsuario $a) -or -not (Test-Path -LiteralPath $a -PathType Leaf)) { $pul += $a; continue }
+    $dest = Join-Path $dia (Split-Path $a -Leaf); $i = 2
+    while (Test-Path -LiteralPath $dest) { $dest = Join-Path $dia ([IO.Path]::GetFileNameWithoutExtension($a) + ' (' + $i + ')' + [IO.Path]::GetExtension($a)); $i++ }
+    try { Move-Item -LiteralPath $a -Destination $dest -ErrorAction Stop; Add-Content -LiteralPath (Join-Path $dia 'de-onde-veio.txt') -Value ((Split-Path $dest -Leaf) + '  <=  ' + $a) -Encoding UTF8; $ok++ } catch { $pul += $a }
+  }
+  Log ('Quarentena: ' + $ok + ' arquivos em ' + $dia)
+  return @{ movidos = $ok; pulados = $pul; pasta = $dia }
+}
+function VerQuarentena { return @{ pasta = $Quarentena; bytes = (Tam $Quarentena); arquivos = (Get-ChildItem -LiteralPath $Quarentena -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'de-onde-veio.txt' } | Measure-Object).Count } }
+
+function Limpar($b) {
+  if (-not (Confirmado $b)) { return @{ erro = 'Precisa confirmar com SIM duas vezes.' } }
+  $antes = Livre
+  switch ([string]$b.oque) {
+    'temporarios' {
+      Get-ChildItem -LiteralPath $env:TEMP -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+      if (SouAdmin) { Get-ChildItem -LiteralPath 'C:\Windows\Temp' -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    'lixeira' { Clear-RecycleBin -Force -ErrorAction SilentlyContinue }
+    'quarentena' { if (Test-Path -LiteralPath $Quarentena) { Get-ChildItem -LiteralPath $Quarentena -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue } }
+    'hibernacao' { if (SouAdmin) { powercfg /h off | Out-Null; Start-Sleep -Seconds 2 } else { return @{ erro = 'Precisa de administrador.' } } }
+    default { return @{ erro = 'Nao sei limpar isso.' } }
+  }
+  $lib = (Livre) - $antes
+  Log ('Limpou ' + $b.oque + ': ' + (GB $lib))
+  return @{ ok = $true; liberou = [double]$lib }
+}
+
+function Virus {
+  $mp = Get-MpComputerStatus -ErrorAction SilentlyContinue
+  $amea = Lista (Get-MpThreatDetection -ErrorAction SilentlyContinue | Select-Object -First 30 | ForEach-Object { $id = $_.ThreatID; $nome = (Get-MpThreat -ThreatID $id -ErrorAction SilentlyContinue).ThreatName; @{ nome = [string]$nome; quando = [string]$_.InitialDetectionTime; arquivos = Lista $_.Resources; acao = [string]$_.ActionSuccess } })
+  $j = $script:Jobs['virus']
+  return @{ ligado = $(if ($mp) { $mp.AntivirusEnabled } else { $null }); tempoReal = $(if ($mp) { $mp.RealTimeProtectionEnabled } else { $null }); vacinas = $(if ($mp) { [string]$mp.AntivirusSignatureLastUpdated } else { '' }); ultimaRapida = $(if ($mp) { [string]$mp.QuickScanEndTime } else { '' }); ameacas = $amea; verificando = $(if ($j) { [string]$j.State } else { '' }) }
+}
+
+function HD {
+  $discos = Lista (Get-Disk -ErrorAction SilentlyContinue | ForEach-Object { @{ numero = $_.Number; nome = $_.FriendlyName; tamanho = [double]$_.Size; conexao = [string]$_.BusType; estado = [string]$_.OperationalStatus; saude = [string]$_.HealthStatus; desligado = $_.IsOffline; particao = [string]$_.PartitionStyle } })
+  $vol = Lista (Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.Size -gt 0 } | ForEach-Object { @{ letra = [string]$_.DriveLetter; nome = $_.FileSystemLabel; sistema = $_.FileSystem; tipo = [string]$_.DriveType; tamanho = [double]$_.Size; livre = [double]$_.SizeRemaining; saude = [string]$_.HealthStatus } })
+  $prob = Lista (Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.Status -ne 'OK' } | ForEach-Object { @{ nome = $_.FriendlyName; classe = $_.Class; status = [string]$_.Status } })
+  $usb = Lista (Get-PnpDevice -PresentOnly -Class DiskDrive, USB, WPD -ErrorAction SilentlyContinue | ForEach-Object { @{ nome = $_.FriendlyName; classe = $_.Class; status = [string]$_.Status } })
+  return @{ discos = $discos; volumes = $vol; comProblema = $prob; usb = $usb }
+}
+
+function Portas {
+  $vistos = @{}
+  Get-NetTCPConnection -State Listen, Established -ErrorAction SilentlyContinue | ForEach-Object {
+    $pr = (Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+    if (-not $pr) { $pr = '?' }
+    $k = $pr + '|' + $_.State
+    if (-not $vistos.ContainsKey($k)) { $vistos[$k] = @{ programa = $pr; estado = $(if ([string]$_.State -eq 'Listen') { 'porta aberta (esperando)' } else { 'conectado na internet' }); vezes = 0; portas = @() } }
+    $vistos[$k].vezes++
+    if ([string]$_.State -eq 'Listen' -and $vistos[$k].portas.Count -lt 6) { $vistos[$k].portas += $_.LocalPort } elseif ($vistos[$k].portas.Count -lt 4) { $vistos[$k].portas += ($_.RemoteAddress + ':' + $_.RemotePort) }
+  }
+  return @{ conexoes = Lista ($vistos.Values | Sort-Object { $_.vezes } -Descending) }
+}
+
+function MS($b) {
+  $ac = [string]$b.acao
+  $tele = @('DiagTrack', 'dmwappushservice')
+  $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection'
+  $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+  if ($ac -ne 'ver' -and -not (SouAdmin) -and $ac -notin @('onedrive-parar', 'onedrive-nao-iniciar')) { return @{ erro = 'Precisa de administrador. Feche e abra de novo clicando SIM.' } }
+  if ($ac -in @('telemetria-desligar', 'onedrive-desinstalar', 'compartilhamento-parar') -and -not (Confirmado $b)) { return @{ erro = 'Precisa confirmar com SIM duas vezes.' } }
+  switch ($ac) {
+    'telemetria-desligar' {
+      foreach ($n in $tele) { Stop-Service -Name $n -Force -ErrorAction SilentlyContinue; Set-Service -Name $n -StartupType Disabled -ErrorAction SilentlyContinue }
+      New-Item -Path $pol -Force | Out-Null; Set-ItemProperty -Path $pol -Name AllowTelemetry -Value 0 -Type DWord
+      Log 'Telemetria desligada'
+    }
+    'telemetria-religar' {
+      foreach ($n in $tele) { Set-Service -Name $n -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service -Name $n -ErrorAction SilentlyContinue }
+      Remove-ItemProperty -Path $pol -Name AllowTelemetry -ErrorAction SilentlyContinue
+      Log 'Telemetria religada'
+    }
+    'onedrive-parar' { Stop-Process -Name OneDrive -Force -ErrorAction SilentlyContinue; Log 'OneDrive parado' }
+    'onedrive-nao-iniciar' { Remove-ItemProperty -Path $run -Name OneDrive -ErrorAction SilentlyContinue; Log 'OneDrive nao inicia mais com o Windows' }
+    'onedrive-desinstalar' {
+      Stop-Process -Name OneDrive -Force -ErrorAction SilentlyContinue
+      $ex = @("$env:SystemRoot\System32\OneDriveSetup.exe", "$env:SystemRoot\SysWOW64\OneDriveSetup.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+      if ($ex) { Start-Process -FilePath $ex -ArgumentList '/uninstall' -Wait } else { winget uninstall --id Microsoft.OneDrive --silent --accept-source-agreements | Out-Null }
+      Log 'OneDrive desinstalado'
+    }
+    'compartilhamento-parar' {
+      $nome = [string]$b.nome
+      if ($nome -and $nome -notmatch '\$$') { Remove-SmbShare -Name $nome -Force -ErrorAction SilentlyContinue; Log ('Parou de compartilhar ' + $nome) }
+    }
+  }
+  $sv = Lista (foreach ($n in $tele) { $x = Get-Service -Name $n -ErrorAction SilentlyContinue; if ($x) { @{ id = $n; nome = $x.DisplayName; status = [string]$x.Status; inicio = [string]$x.StartType } } })
+  $odp = Join-Path $env:USERPROFILE 'OneDrive'
+  $od = @{ rodando = [bool](Get-Process -Name OneDrive -ErrorAction SilentlyContinue); iniciaSozinho = [bool](Get-ItemProperty -Path $run -Name OneDrive -ErrorAction SilentlyContinue); pasta = $odp; existePasta = (Test-Path $odp) }
+  $sh = Lista (Get-SmbShare -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '\$$' } | ForEach-Object { @{ nome = $_.Name; pasta = $_.Path; descricao = $_.Description } })
+  $pol0 = (Get-ItemProperty -Path $pol -Name AllowTelemetry -ErrorAction SilentlyContinue).AllowTelemetry
+  return @{ telemetria = $sv; politica = $pol0; onedrive = $od; compartilhadas = $sh }
+}
+
+function Terminal($b) {
+  $cmd = [string]$b.cmd
+  if (-not $cmd.Trim()) { return @{ saida = '' } }
+  Log ('TERMINAL: ' + $cmd)
+  $j = Start-Job -ScriptBlock { param($c) Set-Location $env:USERPROFILE; try { Invoke-Expression $c 2>&1 | Out-String -Width 220 } catch { 'ERRO: ' + $_ } } -ArgumentList $cmd
+  $fim = Wait-Job -Job $j -Timeout 120
+  if (-not $fim) { Stop-Job $j; Remove-Job $j -Force; return @{ saida = '(o comando demorou mais de 2 minutos e eu parei. Comandos que ficam esperando resposta nao funcionam aqui.)' } }
+  $s = (Receive-Job $j 2>&1 | Out-String)
+  Remove-Job $j -Force
+  if ($s.Length -gt 60000) { $s = $s.Substring(0, 60000) + "`n... (cortei, era grande demais)" }
+  return @{ saida = $s }
+}
+
+function Copiar($b) {
+  $o = [string]$b.origem; $d = [string]$b.destino
+  if (-not (Test-Path -LiteralPath $o)) { return @{ erro = 'Nao achei a pasta de origem.' } }
+  if (-not $d -or -not (Test-Path -LiteralPath (Split-Path $d -Qualifier))) { return @{ erro = 'Nao achei o destino (o HD esta ligado?).' } }
+  $logc = Join-Path $Casa 'copia.log'
+  $script:Jobs['copia'] = Start-Job -ScriptBlock { param($o, $d, $l) robocopy "$o" "$d" /E /R:1 /W:1 /XJ /NP /LOG:"$l" | Out-Null; $LASTEXITCODE } -ArgumentList $o, $d, $logc
+  Log ('COPIA: ' + $o + ' -> ' + $d)
+  return @{ ok = $true }
+}
+function EstadoCopia {
+  $j = $script:Jobs['copia']
+  $logc = Join-Path $Casa 'copia.log'
+  $fim = ''
+  if (Test-Path -LiteralPath $logc) { $fim = (Get-Content -LiteralPath $logc -Tail 14 -ErrorAction SilentlyContinue) -join "`n" }
+  return @{ estado = $(if ($j) { [string]$j.State } else { '' }); fim = $fim }
+}
+
+function Recepcao($b) {
+  if (-not $script:WifiPossivel) { return @{ erro = 'A recepcao pelo Wi-Fi precisa de administrador. Feche e abra de novo clicando SIM.' } }
+  if ($b.pasta) { $script:PastaCel = [string]$b.pasta }
+  $script:Recebendo = [bool]$b.ligar
+  $nomeRegra = 'Faxina PC - receber do celular'
+  try {
+    Get-NetFirewallRule -DisplayName $nomeRegra -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
+    if ($script:Recebendo) { New-NetFirewallRule -DisplayName $nomeRegra -Direction Inbound -Protocol TCP -LocalPort $script:Porta -Action Allow -Profile Any | Out-Null }
+  } catch { Log ('firewall: ' + $_) }
+  if ($script:Recebendo) { New-Item -ItemType Directory -Force -Path $script:PastaCel | Out-Null }
+  Log ('Recepcao ' + $script:Recebendo + ' em ' + $script:PastaCel)
+  return (Info)
+}
+
+function Limpo($s) { $s = [string]$s; $s = ($s -replace '[\\/:*?"<>|\x00-\x1f]', '_').Trim().Trim('.'); if (-not $s) { $s = 'arquivo' }; return $s }
+function Celular($ctx, $path) {
+  $req = $ctx.Request
+  if ($path -eq '/celular' -or $path -eq '/celular/') {
+    Enviar $ctx 200 ([IO.File]::ReadAllBytes((Join-Path $Aqui 'celular.html'))) 'text/html; charset=utf-8'; return
+  }
+  if ($path -eq '/celular/enviar' -and $req.HttpMethod -eq 'POST') {
+    if (-not $script:Recebendo) { Json $ctx @{ erro = 'A recepcao esta desligada no PC.' } 403; return }
+    if ($req.Headers['X-Codigo'] -ne $Codigo) { Json $ctx @{ erro = 'Codigo errado. Olhe o codigo no painel do PC.' } 403; return }
+    $nome = Limpo (Split-Path ([Uri]::UnescapeDataString([string]$req.Headers['X-Nome'])) -Leaf)
+    $sub = ''
+    if ($req.Headers['X-Pasta']) { $sub = Limpo ([Uri]::UnescapeDataString([string]$req.Headers['X-Pasta'])) }
+    $dir = $script:PastaCel; if ($sub) { $dir = Join-Path $dir $sub }
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $dest = Join-Path $dir $nome
+    $tam = [double]$req.ContentLength64
+    if ((Test-Path -LiteralPath $dest) -and (Get-Item -LiteralPath $dest).Length -eq $tam) { $req.InputStream.CopyTo([IO.Stream]::Null); Json $ctx @{ ok = $true; pulado = $true }; return }
+    $i = 2
+    while (Test-Path -LiteralPath $dest) { $dest = Join-Path $dir ([IO.Path]::GetFileNameWithoutExtension($nome) + ' (' + $i + ')' + [IO.Path]::GetExtension($nome)); $i++ }
+    $fs = [IO.File]::Create($dest)
+    try { $req.InputStream.CopyTo($fs) } finally { $fs.Close() }
+    $gravou = (Get-Item -LiteralPath $dest).Length
+    Json $ctx @{ ok = ($gravou -eq $tam -or $tam -le 0); bytes = [double]$gravou }
+    return
+  }
+  Json $ctx @{ erro = 'nao existe' } 404
+}
+
+function Atender($ctx) {
+  $req = $ctx.Request
+  $path = $req.Url.AbsolutePath
+  if ($path -like '/celular*') { Celular $ctx $path; return }
+  if (-not [Net.IPAddress]::IsLoopback($req.RemoteEndPoint.Address)) { Json $ctx @{ erro = 'So funciona no proprio PC.' } 403; return }
+  if ($path -eq '/' -or $path -eq '/index.html') { Enviar $ctx 200 ([IO.File]::ReadAllBytes((Join-Path $Aqui 'painel.html'))) 'text/html; charset=utf-8'; return }
+  if ($req.Headers['X-Token'] -ne $Token) { Json $ctx @{ erro = 'Abra o painel pelo programa (o endereco mudou).' } 403; return }
+  $b = $null
+  if ($req.HttpMethod -eq 'POST') { $b = Corpo $ctx }
+  switch ($path) {
+    '/api/info' { Json $ctx (Info) }
+    '/api/saude' { Json $ctx (Saude) }
+    '/api/pastas' { Json $ctx (Pastas $b) }
+    '/api/programas' { Json $ctx (Programas) }
+    '/api/repetidos' { Json $ctx (Repetidos $b) }
+    '/api/quarentena' { Json $ctx (ParaQuarentena $b) }
+    '/api/ver-quarentena' { Json $ctx (VerQuarentena) }
+    '/api/limpar' { Json $ctx (Limpar $b) }
+    '/api/virus' { Json $ctx (Virus) }
+    '/api/virus-verificar' { $script:Jobs['virus'] = Start-Job -ScriptBlock { Start-MpScan -ScanType QuickScan }; Log 'Verificacao rapida de virus'; Json $ctx @{ ok = $true } }
+    '/api/hd' { Json $ctx (HD) }
+    '/api/ms' { Json $ctx (MS $b) }
+    '/api/portas' { Json $ctx (Portas) }
+    '/api/terminal' { Json $ctx (Terminal $b) }
+    '/api/copiar' { Json $ctx (Copiar $b) }
+    '/api/copia-estado' { Json $ctx (EstadoCopia) }
+    '/api/recepcao' { Json $ctx (Recepcao $b) }
+    '/api/abrir' { if ($b.pasta -and (Test-Path -LiteralPath ([string]$b.pasta))) { Start-Process explorer.exe -ArgumentList ('"' + [string]$b.pasta + '"') }; Json $ctx @{ ok = $true } }
+    '/api/programas-windows' { Start-Process appwiz.cpl; Json $ctx @{ ok = $true } }
+    '/api/limpeza-windows' { Start-Process cleanmgr.exe -ArgumentList '/d C'; Json $ctx @{ ok = $true } }
+    '/api/sair' { Json $ctx @{ ok = $true }; $script:Sair = $true }
+    default { Json $ctx @{ erro = 'nao existe' } 404 }
+  }
+}
+
+# ---------- ligar ----------
+$L = $null
+$script:WifiPossivel = $false
+foreach ($p in 8765..8775) {
+  foreach ($pref in $(if (SouAdmin) { @('+', '127.0.0.1') } else { @('127.0.0.1') })) {
+    $t = New-Object System.Net.HttpListener
+    $t.Prefixes.Add('http://' + $pref + ':' + $p + '/')
+    try { $t.Start(); $L = $t; $script:Porta = $p; $script:WifiPossivel = ($pref -eq '+'); break } catch { try { $t.Close() } catch {} }
+  }
+  if ($L) { break }
+}
+if (-not $L) { Write-Host 'Nao consegui ligar o painel (portas 8765 a 8775 ocupadas). Reinicie o PC e tente de novo.' -ForegroundColor Red; Log 'sem porta'; return }
+
+$url = 'http://127.0.0.1:' + $script:Porta + '/?t=' + $Token
+Log ('Painel ligado em ' + $url.Split('?')[0] + ' admin=' + (SouAdmin))
+Clear-Host
+Write-Host ''
+Write-Host '  ==================================================' -ForegroundColor Cyan
+Write-Host '   FAXINA PC - o painel abriu no navegador' -ForegroundColor Cyan
+Write-Host '  ==================================================' -ForegroundColor Cyan
+Write-Host ('   Administrador: ' + $(if (SouAdmin) { 'SIM' } else { 'NAO' }))
+Write-Host '   NAO FECHE esta janela enquanto usa o painel.'
+Write-Host '   Se o navegador nao abriu, copie este endereco:'
+Write-Host ('   ' + $url) -ForegroundColor Yellow
+Write-Host '   Para sair: botao "Desligar" no painel, ou feche esta janela.'
+Write-Host ''
+try { Start-Process ('microsoft-edge:' + $url) -ErrorAction Stop } catch { Start-Process $url }
+
+$script:Sair = $false
+while ($L.IsListening -and -not $script:Sair) {
+  try { $ctx = $L.GetContext() } catch { break }
+  try { Atender $ctx } catch { Log ('ERRO: ' + $_ + ' em ' + $_.InvocationInfo.PositionMessage); try { Json $ctx @{ erro = [string]$_ } 500 } catch {} }
+}
+try { Get-NetFirewallRule -DisplayName 'Faxina PC - receber do celular' -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue } catch {}
+try { $L.Stop() } catch {}
+Write-Host '  Painel desligado. Pode fechar esta janela.' -ForegroundColor Cyan

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR" class="m1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste do esticar</title>
+<style>
+:root{--bg:#f4f6f9;--cx:#fff;--tx:#1d2330;--mu:#5b6475;--li:#d6dbe3;--az:#2563eb}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--cx:#18202b;--tx:#e6edf3;--mu:#9aa6b6;--li:#2b3644;--az:#3b82f6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
+#app{padding:12px 16px 40px}
+/* Modo 1: página normal, só a linha "não estica" */
+html.m1,html.m1 body{overscroll-behavior:none}
+/* Modo 2: jeito da Replit — a página NÃO rola; quem rola é a caixa #app */
+html.m2,html.m2 body,html.m3,html.m3 body{height:100%;overflow:hidden}
+html.m2 #app,html.m3 #app{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+html.m2 #app{overscroll-behavior:none}
+/* Modo 3: igual ao 2, mas com "contain" (o que estava no jurídico) */
+html.m3 #app{overscroll-behavior:contain}
+#topo{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--li)}
+.bts{display:flex;gap:6px;flex-wrap:wrap}
+button{padding:10px 12px;border-radius:9px;border:1px solid var(--li);background:var(--cx);color:var(--tx);font-size:15px}
+button.on{background:var(--az);color:#fff;border-color:var(--az)}
+.cx{background:var(--cx);border:1px solid var(--li);border-radius:10px;padding:10px;margin:10px 0}
+#caixinha{height:160px;overflow-y:auto;border:2px dashed var(--li);border-radius:8px;padding:8px}
+.mu{color:var(--mu);font-size:14px}
+#res{white-space:pre-wrap;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topo">
+    <b>Teste do esticar</b> — modo: <b id="qual">1</b>
+    <div class="bts" style="margin-top:6px">
+      <button data-m="1" class="on">Modo 1</button><button data-m="2">Modo 2</button><button data-m="3">Modo 3</button>
+    </div>
+  </div>
+
+  <div class="cx">
+    <b>Como fazer (2 minutos):</b>
+    <ol class="mu">
+      <li>Abra este arquivo do jeito que você abre seus projetos (no Acode, na pasta, no APK…).</li>
+      <li>Toque em <b>Modo 1</b>. Puxe a tela para baixo e para cima com força, até passar da ponta.</li>
+      <li>Marque: estica? rola? travou?</li>
+      <li>Repita no <b>Modo 2</b> e no <b>Modo 3</b>. Teste também a caixinha tracejada.</li>
+      <li>No fim, toque em <b>📋 Copiar resultado</b> e cole para mim.</li>
+    </ol>
+  </div>
+
+  <div class="cx">
+    <b>Neste modo:</b>
+    <div class="bts" style="margin-top:6px">
+      <button data-r="estica">🫧 Esticou</button><button data-r="nao-estica">✅ Não esticou</button>
+      <button data-r="travou">🔒 Travou / não rolou</button><button data-r="caixinha-ok">📦 Caixinha rolou e a página continuou</button>
+    </div>
+  </div>
+
+  <div class="cx">
+    <b>Caixinha que rola por dentro</b> (igual à folha do Editor)
+    <div id="caixinha"></div>
+  </div>
+
+  <div class="cx" id="linhas"></div>
+
+  <div class="cx">
+    <button id="copiar">📋 Copiar resultado</button>
+    <div id="res" class="mu"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var html = document.documentElement, modo = '1', r = { '1': [], '2': [], '3': [] };
+  var c = document.getElementById('caixinha'), l = document.getElementById('linhas'), s = '';
+  for (var i = 1; i <= 40; i++) s += '<div>linha da caixinha ' + i + '</div>'; c.innerHTML = s; s = '';
+  for (i = 1; i <= 120; i++) s += '<p>Linha ' + i + ' — role até o fim e puxe com força.</p>'; l.innerHTML = s;
+  function pintar() {
+    var t = 'Aparelho: ' + navigator.userAgent + '\n' + (/; wv\)/.test(navigator.userAgent) ? '(é WebView: Acode/APK)\n' : '') + 'Endereço: ' + location.protocol + '\n';
+    ['1', '2', '3'].forEach(function (m) { t += 'Modo ' + m + ': ' + (r[m].join(', ') || '—') + '\n'; });
+    document.getElementById('res').textContent = t; return t;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.m) {
+      modo = b.dataset.m; html.className = 'm' + modo; document.getElementById('qual').textContent = modo;
+      document.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      window.scrollTo(0, 0); document.getElementById('app').scrollTop = 0;
+    } else if (b.dataset.r) {
+      if (r[modo].indexOf(b.textContent) < 0) r[modo].push(b.textContent); pintar();
+    } else if (b.id === 'copiar') {
+      var t = pintar();
+      try { navigator.clipboard.writeText(t).then(function () { b.textContent = '✅ Copiado'; }, function () { b.textContent = 'Selecione o texto abaixo e copie'; }); } catch (x) { b.textContent = 'Selecione o texto abaixo e copie'; }
+    }
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

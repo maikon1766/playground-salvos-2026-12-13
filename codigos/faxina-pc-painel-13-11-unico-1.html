@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mandar para o PC</title>
+<style>body{margin:0;background:#0f172a;color:#e6edf8;font:17px/1.5 system-ui,sans-serif;padding:16px}h1{font-size:21px}input{width:100%;box-sizing:border-box;background:#0b1222;color:#fff;border:1px solid #2b3a5c;border-radius:12px;padding:12px;font:inherit;margin:6px 0}
+button,label.b{display:block;width:100%;box-sizing:border-box;text-align:center;background:#0369a1;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;margin:8px 0;cursor:pointer}
+.barra{height:12px;background:#0b1222;border-radius:9px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:#38bdf8}.mut{color:#9fb0cc;font-size:15px}#l div{font-size:14px;border-bottom:1px solid #22304e;padding:4px 0;word-break:break-all}</style></head><body>
+<h1>📲 Mandar arquivos para o computador</h1>
+<p class="mut">Os arquivos vão direto para o PC, pelo Wi-Fi da sua casa. Não passam pela internet.</p>
+<label>Código que aparece no painel do PC:</label><input id="c" inputmode="numeric" maxlength="6" placeholder="6 números">
+<label>Nome da pasta lá no PC (opcional):</label><input id="p" placeholder="ex.: Fotos, WhatsApp, Clientes">
+<label class="b">📂 Escolher arquivos<input type="file" id="f" multiple hidden></label>
+<p id="st" class="mut"></p><div class="barra"><i id="br"></i></div><div id="l"></div>
+<script>
+var $=function(s){return document.querySelector(s)};try{$('#c').value=localStorage.getItem('cod')||''}catch(e){}
+$('#f').onchange=async function(){var fs=[].slice.call(this.files);if(!fs.length)return;var c=$('#c').value.trim();if(c.length!==6){alert('Digite o código de 6 números que aparece no PC.');return}try{localStorage.setItem('cod',c)}catch(e){}
+var tot=fs.reduce(function(a,f){return a+f.size},0),feito=0,ok=0,ruim=0;
+for(var i=0;i<fs.length;i++){var f=fs[i];$('#st').textContent='Enviando '+(i+1)+' de '+fs.length+': '+f.name;
+ try{var r=await fetch('/celular/enviar',{method:'POST',headers:{'X-Codigo':c,'X-Nome':encodeURIComponent(f.name),'X-Pasta':encodeURIComponent($('#p').value.trim())},body:f});var j=await r.json();if(!r.ok||j.erro)throw new Error(j.erro||r.status);ok++;$('#l').insertAdjacentHTML('afterbegin','<div>✅ '+f.name.replace(/</g,'&lt;')+(j.pulado?' (já estava lá)':'')+'</div>')}
+ catch(e){ruim++;$('#l').insertAdjacentHTML('afterbegin','<div>⚠ '+f.name.replace(/</g,'&lt;')+' — '+String(e.message).replace(/</g,'&lt;')+'</div>');if(/Codigo|desligada/i.test(e.message))break}
+ feito+=f.size;$('#br').style.width=Math.round(feito/tot*100)+'%'}
+$('#st').textContent='Pronto: '+ok+' enviados'+(ruim?', '+ruim+' com problema':'')+'.';this.value=''};
+</script></body></html>

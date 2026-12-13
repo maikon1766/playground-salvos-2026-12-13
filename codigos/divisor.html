@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divisor de Projetos HTML</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+  padding: 20px;
+}
+h1 { text-align: center; color: #00d4ff; margin-bottom: 6px; font-size: 1.4em; }
+.sub { text-align: center; color: #aaa; font-size: 0.85em; margin-bottom: 20px; }
+.card {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  border: 1px solid #0f3460;
+}
+.card h2 { color: #00d4ff; font-size: 1em; margin-bottom: 12px; }
+
+#dropZone {
+  border: 2px dashed #00d4ff;
+  border-radius: 10px;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  background: #0d1b2a;
+  transition: background 0.3s;
+}
+#dropZone:hover, #dropZone.dragover { background: #1a3a5c; }
+#dropZone .icon { font-size: 2.5em; }
+#dropZone p { color: #aaa; font-size: 0.9em; margin-top: 8px; }
+#fileInput { display: none; }
+
+button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9em;
+  font-weight: bold;
+  transition: opacity 0.2s;
+}
+button:hover { opacity: 0.85; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-blue  { background: #00d4ff; color: #000; }
+.btn-green { background: #00c853; color: #000; }
+.btn-red   { background: #f44336; color: #fff; }
+.btn-orange{ background: #ff9800; color: #000; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+  color: #aaa;
+  cursor: pointer;
+}
+.opcao input { accent-color: #00d4ff; width: 16px; height: 16px; cursor: pointer; }
+
+.dica {
+  background: #0f3460;
+  border-left: 3px solid #ff9800;
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.82em;
+  color: #aaa;
+  margin-top: 10px;
+}
+.dica strong { color: #ff9800; }
+
+/* PARTES GERADAS */
+.partes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.parte-card {
+  background: #0d1b2a;
+  border: 1px solid #0f3460;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.parte-card:hover { border-color: #00d4ff; background: #112244; }
+.parte-card.ativa { border-color: #00c853; background: #0a2a1a; }
+.parte-titulo {
+  color: #00d4ff;
+  font-size: 0.9em;
+  font-weight: bold;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.parte-info {
+  font-size: 0.75em;
+  color: #888;
+  margin-bottom: 8px;
+}
+.parte-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.badge {
+  background: #0f3460;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.72em;
+  color: #00d4ff;
+}
+.badge.css { background: #1a2a0a; color: #69f0ae; }
+.badge.js  { background: #2a1a0a; color: #ffb74d; }
+.badge.html{ background: #0a1a2a; color: #64b5f6; }
+.parte-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.parte-btns button {
+  padding: 5px 10px;
+  font-size: 0.75em;
+}
+
+/* PREVIEW */
+#previewArea { display: none; }
+.preview-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.tab {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #0f3460;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 0.82em;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.tab:hover { background: #1a3a5c; }
+.tab.ativa { background: #00d4ff; color: #000; border-color: #00d4ff; }
+
+#previewCodigo {
+  width: 100%;
+  min-height: 250px;
+  background: #0d1b2a;
+  color: #eee;
+  border: 1px solid #0f3460;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.8em;
+  font-family: monospace;
+  resize: vertical;
+}
+#previewFrame {
+  width: 100%;
+  height: 400px;
+  border: 1px solid #0f3460;
+  border-radius: 8px;
+  background: white;
+  display: none;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#log {
+  background: #0d1b2a;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.78em;
+  font-family: monospace;
+  color: #69f0ae;
+  min-height: 60px;
+  max-height: 150px;
+  overflow-y: auto;
+  margin-top: 10px;
+  display: none;
+}
+
+.arquivo-selecionado {
+  background: #0d1b2a;
+  border: 1px solid #00d4ff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: 0.85em;
+  display: none;
+}
+.arquivo-selecionado span { color: #00d4ff; font-weight: bold; }
+
+select {
+  background: #0d1b2a;
+  color: #eee;
+  border: 1px solid #0f3460;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.85em;
+  width: 100%;
+  margin-top: 8px;
+  cursor: pointer;
+}
+select:focus { outline: none; border-color: #00d4ff; }
+
+.separador { border: none; border-top: 1px solid #0f3460; margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<h1>✂️ Divisor de Projetos HTML</h1>
+<p class="sub">Importa ZIP ou HTML único e divide em partes modulares — com preview em tempo real</p>
+
+<!-- UPLOAD -->
+<div class="card">
+  <h2>📁 1. Importe o projeto</h2>
+  <div id="dropZone" onclick="document.getElementById('fileInput').click()">
+    <div class="icon">📦</div>
+    <p>Clique aqui ou arraste o arquivo</p>
+    <p style="font-size:0.75em; margin-top:4px;">Aceita: .zip, .html, .htm</p>
+  </div>
+  <input type="file" id="fileInput" accept=".zip,.html,.htm">
+  <div class="arquivo-selecionado" id="arquivoSelecionado">
+    📄 Arquivo: <span id="nomeArquivo">—</span> &nbsp;|&nbsp;
+    Tamanho: <span id="tamanhoArquivo">—</span>
+  </div>
+
+  <!-- Seletor de principal (aparece só para ZIP) -->
+  <div id="seletorPrincipal" style="display:none;">
+    <hr class="separador">
+    <label style="font-size:0.85em; color:#aaa;">
+      📌 Selecione o arquivo HTML principal do ZIP:
+    </label>
+    <select id="selectPrincipal"></select>
+  </div>
+</div>
+
+<!-- OPÇÕES -->
+<div class="card">
+  <h2>⚙️ 2. Opções de divisão</h2>
+  <div class="opcoes">
+    <label class="opcao">
+      <input type="checkbox" id="optCSS" checked>
+      Extrair CSS para arquivo separado
+    </label>
+    <label class="opcao">
+      <input type="checkbox" id="optJS" checked>
+      Extrair JS para arquivo separado
+    </label>
+    <label class="opcao">
+      <input type="checkbox" id="optSecoes" checked>
+      Dividir JS em seções lógicas
+    </label>
+    <label class="opcao">
+      <input type="checkbox" id="optComentarios" checked>
+      Manter comentários de separação
+    </label>
+    <label class="opcao">
+      <input type="checkbox" id="optLog">
+      Mostrar log detalhado
+    </label>
+  </div>
+  <div class="dica">
+    <strong>💡 Como funciona:</strong> O divisor extrai CSS e JS do HTML, identifica seções lógicas (configurações, funções, eventos, etc.) e gera arquivos separados prontos para editar. Clique em qualquer parte para ver o código e o preview.
+  </div>
+</div>
+
+<!-- PROCESSAR -->
+<div class="card">
+  <h2>🚀 3. Dividir projeto</h2>
+  <div class="btns">
+    <button class="btn-blue" id="btnDividir" onclick="dividir()" disabled>
+      ✂️ Dividir Projeto
+    </button>
+    <button class="btn-red" onclick="limparTudo()">🗑️ Limpar</button>
+  </div>
+  <div id="log"></div>
+</div>
+
+<!-- PARTES GERADAS -->
+<div class="card" id="partesArea" style="display:none;">
+  <h2>📦 4. Partes geradas</h2>
+  <div class="stats" id="statsGerais"></div>
+  <div class="partes-grid" id="partesGrid"></div>
+  <hr class="separador">
+  <div class="btns">
+    <button class="btn-green" onclick="baixarTudo()">⬇️ Baixar Todas as Partes (ZIP)</button>
+    <button class="btn-blue" onclick="baixarIndice()">📋 Baixar index.html Modular</button>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<div class="card" id="previewArea">
+  <h2 id="previewTitulo">👁️ Preview</h2>
+  <div class="preview-tabs">
+    <div class="tab ativa" onclick="mudarTab('codigo')">📝 Código</div>
+    <div class="tab" onclick="mudarTab('visual')">🖥️ Visual</div>
+  </div>
+  <textarea id="previewCodigo" readonly></textarea>
+  <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+  <div class="btns" style="margin-top:10px;">
+    <button class="btn-green" id="btnBaixarParte" onclick="baixarParte()">⬇️ Baixar esta parte</button>
+    <button class="btn-blue" onclick="copiarParte()">📋 Copiar código</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+// ===================== ESTADO =====================
+let arquivoAtual = null;
+let conteudoHTML = '';
+let partesGeradas = [];
+let parteAtiva = null;
+let tabAtiva = 'codigo';
+let arquivosZip = {};
+
+// ===================== UPLOAD =====================
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) processarArquivo(e.dataTransfer.files[0]);
+});
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files[0]) processarArquivo(e.target.files[0]);
+  e.target.value = '';
+});
+
+async function processarArquivo(file) {
+  arquivoAtual = file;
+  document.getElementById('arquivoSelecionado').style.display = 'block';
+  document.getElementById('nomeArquivo').textContent = file.name;
+  document.getElementById('tamanhoArquivo').textContent = formatBytes(file.size);
+
+  if (file.name.endsWith('.zip')) {
+    await processarZip(file);
+  } else {
+    conteudoHTML = await lerTexto(file);
+    document.getElementById('seletorPrincipal').style.display = 'none';
+    document.getElementById('btnDividir').disabled = false;
+    addLog('✅ HTML carregado: ' + file.name);
+  }
+}
+
+async function processarZip(file) {
+  addLog('📦 Lendo ZIP...');
+  try {
+    const zip = await JSZip.loadAsync(file);
+    arquivosZip = {};
+    const htmls = [];
+
+    for (const [nome, entrada] of Object.entries(zip.files)) {
+      if (!entrada.dir) {
+        const ext = nome.split('.').pop().toLowerCase();
+        if (['html','htm','css','js','json'].includes(ext)) {
+          arquivosZip[nome] = await entrada.async('text');
+          if (ext === 'html' || ext === 'htm') htmls.push(nome);
+          addLog('📄 Lido: ' + nome);
+        }
+      }
+    }
+
+    if (htmls.length === 0) {
+      alert('Nenhum arquivo HTML encontrado no ZIP!');
+      return;
+    }
+
+    // Preencher seletor
+    const sel = document.getElementById('selectPrincipal');
+    sel.innerHTML = '';
+    // Priorizar index.html
+    const ordenados = htmls.sort((a,b) => {
+      if (a.includes('index')) return -1;
+      if (b.includes('index')) return 1;
+      return a.localeCompare(b);
+    });
+    ordenados.forEach(h => {
+      const opt = document.createElement('option');
+      opt.value = h;
+      opt.textContent = h;
+      sel.appendChild(opt);
+    });
+
+    document.getElementById('seletorPrincipal').style.display = 'block';
+    sel.onchange = () => {
+      conteudoHTML = arquivosZip[sel.value] || '';
+      document.getElementById('btnDividir').disabled = !conteudoHTML;
+    };
+    // Selecionar o primeiro automaticamente
+    conteudoHTML = arquivosZip[ordenados[0]] || '';
+    document.getElementById('btnDividir').disabled = false;
+    addLog('✅ ZIP processado. ' + htmls.length + ' HTML(s) encontrado(s).');
+  } catch(e) {
+    alert('Erro ao ler ZIP: ' + e.message);
+  }
+}
+
+// ===================== DIVISÃO =====================
+function dividir() {
+  if (!conteudoHTML) return;
+  document.getElementById('log').innerHTML = '';
+  partesGeradas = [];
+  parteAtiva = null;
+
+  addLog('✂️ Iniciando divisão...');
+
+  const optCSS = document.getElementById('optCSS').checked;
+  const optJS  = document.getElementById('optJS').checked;
+  const optSec = document.getElementById('optSecoes').checked;
+  const optCom = document.getElementById('optComentarios').checked;
+
+  let htmlRestante = conteudoHTML;
+
+  // ---- EXTRAIR CSS ----
+  if (optCSS) {
+    const cssBlocks = [];
+    const regexStyle = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+    let match;
+    while ((match = regexStyle.exec(conteudoHTML)) !== null) {
+      cssBlocks.push(match[1].trim());
+    }
+    if (cssBlocks.length > 0) {
+      const cssConteudo = cssBlocks.join('\n\n/* ===== BLOCO SEGUINTE ===== */\n\n');
+      partesGeradas.push({
+        id: 'estilos',
+        nome: 'estilos.css',
+        tipo: 'css',
+        icone: '🎨',
+        descricao: 'Todos os estilos CSS extraídos',
+        conteudo: cssConteudo,
+        linhas: cssConteudo.split('\n').length,
+        tamanho: new Blob([cssConteudo]).size
+      });
+      // Remover styles do HTML e adicionar link
+      htmlRestante = htmlRestante.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+      htmlRestante = htmlRestante.replace('</head>',
+        (optCom ? '  <!-- CSS extraído -->\n' : '') +
+        '  <link rel="stylesheet" href="estilos.css">\n</head>'
+      );
+      addLog('🎨 CSS extraído: ' + cssBlocks.length + ' bloco(s)');
+    }
+  }
+
+  // ---- EXTRAIR JS ----
+  if (optJS) {
+    const jsBlocks = [];
+    const regexScript = /<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/gi;
+    let match;
+    while ((match = regexScript.exec(conteudoHTML)) !== null) {
+      const conteudo = match[1].trim();
+      if (conteudo.length > 10) jsBlocks.push(conteudo);
+    }
+
+    if (jsBlocks.length > 0) {
+      const jsTotal = jsBlocks.join('\n\n/* ===== BLOCO SEGUINTE ===== */\n\n');
+
+      if (optSec) {
+        // Dividir em seções lógicas
+        const secoes = dividirEmSecoes(jsTotal);
+        secoes.forEach((sec, i) => {
+          partesGeradas.push({
+            id: 'js_' + i,
+            nome: sec.nome,
+            tipo: 'js',
+            icone: '⚡',
+            descricao: sec.descricao,
+            conteudo: sec.conteudo,
+            linhas: sec.conteudo.split('\n').length,
+            tamanho: new Blob([sec.conteudo]).size
+          });
+          addLog('⚡ Seção JS: ' + sec.nome + ' (' + sec.conteudo.split('\n').length + ' linhas)');
+        });
+
+        // Substituir scripts por imports
+        htmlRestante = htmlRestante.replace(/<script(?![^>]*src)[^>]*>[\s\S]*?<\/script>/gi, '');
+        let imports = secoes.map(s =>
+          (optCom ? `  <!-- JS: ${s.nome} -->\n` : '') +
+          `  <script src="${s.nome}"><\/script>`
+        ).join('\n');
+        htmlRestante = htmlRestante.replace('</body>', imports + '\n</body>');
+
+      } else {
+        // JS em arquivo único
+        partesGeradas.push({
+          id: 'scripts',
+          nome: 'scripts.js',
+          tipo: 'js',
+          icone: '⚡',
+          descricao: 'Todo o JavaScript extraído',
+          conteudo: jsTotal,
+          linhas: jsTotal.split('\n').length,
+          tamanho: new Blob([jsTotal]).size
+        });
+        htmlRestante = htmlRestante.replace(/<script(?![^>]*src)[^>]*>[\s\S]*?<\/script>/gi, '');
+        htmlRestante = htmlRestante.replace('</body>',
+          (optCom ? '  <!-- JS extraído -->\n' : '') +
+          '  <script src="scripts.js"><\/script>\n</body>'
+        );
+        addLog('⚡ JS extraído em arquivo único');
+      }
+    }
+  }
+
+  // ---- HTML LIMPO ----
+  // Limpar linhas vazias excessivas
+  htmlRestante = htmlRestante.replace(/\n{3,}/g, '\n\n').trim();
+  partesGeradas.unshift({
+    id: 'index',
+    nome: 'index.html',
+    tipo: 'html',
+    icone: '🌐',
+    descricao: 'HTML principal (estrutura limpa)',
+    conteudo: htmlRestante,
+    linhas: htmlRestante.split('\n').length,
+    tamanho: new Blob([htmlRestante]).size
+  });
+  addLog('🌐 index.html gerado (' + htmlRestante.split('\n').length + ' linhas)');
+
+  // ---- ARQUIVOS DO ZIP (se houver) ----
+  Object.entries(arquivosZip).forEach(([nome, conteudo]) => {
+    const ext = nome.split('.').pop().toLowerCase();
+    if (ext === 'css' && document.getElementById('optCSS').checked) return;
+    if (ext === 'js' && document.getElementById('optJS').checked) return;
+    if (ext === 'html' || ext === 'htm') return;
+    partesGeradas.push({
+      id: 'zip_' + nome.replace(/[^a-z0-9]/gi,'_'),
+      nome: nome.split('/').pop(),
+      tipo: ext,
+      icone: ext === 'json' ? '📋' : '📄',
+      descricao: 'Arquivo do ZIP original',
+      conteudo: conteudo,
+      linhas: conteudo.split('\n').length,
+      tamanho: new Blob([conteudo]).size
+    });
+  });
+
+  renderPartes();
+  addLog('✅ Divisão concluída! ' + partesGeradas.length + ' partes geradas.');
+}
+
+// ===================== DIVIDIR EM SEÇÕES =====================
+function dividirEmSecoes(jsTotal) {
+  const secoes = [];
+
+  // Padrões para identificar seções
+  const padroes = [
+    { regex: /\/\*[\s\S]*?(?:config|configurac|settings|variav|const[^a-z]|let[^a-z])[\s\S]*?\*\/|(?:\/\/.*(?:config|variav|constante).*\n)?((?:const|let|var)\s+\w+\s*=[\s\S]*?(?=\n(?:const|let|var|function|class|\/\/|\/\*|$)))/gi, nome: '01-config.js', desc: 'Configurações e variáveis' },
+  ];
+
+  // Abordagem mais robusta: dividir por blocos de funções/classes/eventos
+  const linhas = jsTotal.split('\n');
+  const blocos = [];
+  let blocoAtual = [];
+  let profundidade = 0;
+  let tipoBloco = 'config';
+
+  // Identificar seções por comentários ou palavras-chave
+  const marcadores = [
+    { regex: /\/\/.*(?:config|variav|constante|setting)/i, tipo: 'config' },
+    { regex: /\/\/.*(?:util|helper|auxiliar|format)/i, tipo: 'utils' },
+    { regex: /\/\/.*(?:api|fetch|request|http|ajax)/i, tipo: 'api' },
+    { regex: /\/\/.*(?:event|listener|click|submit|change)/i, tipo: 'eventos' },
+    { regex: /\/\/.*(?:render|display|show|ui|interface)/i, tipo: 'ui' },
+    { regex: /\/\/.*(?:init|start|load|ready|main)/i, tipo: 'init' },
+  ];
+
+  // Separar por funções principais
+  const secaoConfig = [];
+  const secaoFuncoes = [];
+  const secaoEventos = [];
+  const secaoInit = [];
+
+  let emFuncao = false;
+  let funcaoAtual = [];
+  let nomeFuncaoAtual = '';
+  let dentroDeEventListener = false;
+
+  for (let i = 0; i < linhas.length; i++) {
+    const linha = linhas[i];
+
+    // Detectar início de função
+    const matchFunc = linha.match(/^(?:async\s+)?function\s+(\w+)|^(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?(?:function|\()/);
+    const matchEvent = linha.match(/addEventListener|\.on\w+\s*=/);
+    const matchConst = linha.match(/^(?:const|let|var)\s+\w+\s*=\s*[^{(]/);
+
+    // Contar chaves para saber profundidade
+    for (const c of linha) {
+      if (c === '{') profundidade++;
+      if (c === '}') profundidade--;
+    }
+
+    if (matchEvent) {
+      secaoEventos.push(linha);
+    } else if (matchConst && profundidade === 0) {
+      secaoConfig.push(linha);
+    } else if (matchFunc) {
+      secaoFuncoes.push(linha);
+    } else if (profundidade === 0 && linha.trim().startsWith('//')) {
+      // Comentário de seção — vai para config
+      secaoConfig.push(linha);
+    } else {
+      // Resto vai para init/geral
+      secaoInit.push(linha);
+    }
+  }
+
+  // Criar seções apenas se tiverem conteúdo
+  const todasSecoes = [
+    { conteudo: secaoConfig.join('\n').trim(),   nome: '01-variaveis.js',  descricao: 'Variáveis e configurações' },
+    { conteudo: secaoFuncoes.join('\n').trim(),  nome: '02-funcoes.js',    descricao: 'Funções principais' },
+    { conteudo: secaoEventos.join('\n').trim(),  nome: '03-eventos.js',    descricao: 'Eventos e listeners' },
+    { conteudo: secaoInit.join('\n').trim(),     nome: '04-inicializacao.js', descricao: 'Inicialização e lógica geral' },
+  ];
+
+  todasSecoes.forEach(s => {
+    if (s.conteudo.length > 10) secoes.push(s);
+  });
+
+  // Se a divisão ficou muito fragmentada, usar arquivo único
+  if (secoes.length === 0) {
+    secoes.push({ conteudo: jsTotal, nome: 'scripts.js', descricao: 'JavaScript completo' });
+  }
+
+  return secoes;
+}
+
+// ===================== RENDER PARTES =====================
+function renderPartes() {
+  const grid = document.getElementById('partesGrid');
+  const stats = document.getElementById('statsGerais');
+
+  const totalLinhas = partesGeradas.reduce((s, p) => s + p.linhas, 0);
+  const totalTamanho = partesGeradas.reduce((s, p) => s + p.tamanho, 0);
+
+  stats.innerHTML = `
+    <span class="badge">${partesGeradas.length} partes</span>
+    <span class="badge">${totalLinhas.toLocaleString()} linhas total</span>
+    <span class="badge">${formatBytes(totalTamanho)}</span>
+  `;
+
+  grid.innerHTML = partesGeradas.map(p => `
+    <div class="parte-card ${parteAtiva === p.id ? 'ativa' : ''}" id="card-${p.id}" onclick="selecionarParte('${p.id}')">
+      <div class="parte-titulo">${p.icone} ${p.nome}</div>
+      <div class="parte-info">${p.descricao}</div>
+      <div class="parte-badges">
+        <span class="badge ${p.tipo}">${p.tipo.toUpperCase()}</span>
+        <span class="badge">${p.linhas} linhas</span>
+        <span class="badge">${formatBytes(p.tamanho)}</span>
+      </div>
+      <div class="parte-btns">
+        <button class="btn-blue" onclick="event.stopPropagation(); selecionarParte('${p.id}'); mudarTab('codigo')">📝 Ver código</button>
+        <button class="btn-green" onclick="event.stopPropagation(); selecionarParte('${p.id}'); mudarTab('visual')">🖥️ Preview</button>
+        <button class="btn-orange" onclick="event.stopPropagation(); baixarParteId('${p.id}')">⬇️ Baixar</button>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('partesArea').style.display = 'block';
+
+  // Selecionar index.html automaticamente
+  selecionarParte('index');
+}
+
+// ===================== PREVIEW =====================
+function selecionarParte(id) {
+  parteAtiva = id;
+  const parte = partesGeradas.find(p => p.id === id);
+  if (!parte) return;
+
+  // Atualizar cards
+  document.querySelectorAll('.parte-card').forEach(c => c.classList.remove('ativa'));
+  const card = document.getElementById('card-' + id);
+  if (card) card.classList.add('ativa');
+
+  // Mostrar preview
+  document.getElementById('previewTitulo').textContent = '👁️ Preview — ' + parte.nome;
+  document.getElementById('previewCodigo').value = parte.conteudo;
+  document.getElementById('previewArea').style.display = 'block';
+
+  // Scroll para preview
+  document.getElementById('previewArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Atualizar visual se tab visual estiver ativa
+  if (tabAtiva === 'visual') atualizarVisual(parte);
+}
+
+function mudarTab(tab) {
+  tabAtiva = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('ativa'));
+  event.target.classList.add('ativa');
+
+  const codArea = document.getElementById('previewCodigo');
+  const frame   = document.getElementById('previewFrame');
+
+  if (tab === 'codigo') {
+    codArea.style.display = 'block';
+    frame.style.display = 'none';
+  } else {
+    codArea.style.display = 'none';
+    frame.style.display = 'block';
+    const parte = partesGeradas.find(p => p.id === parteAtiva);
+    if (parte) atualizarVisual(parte);
+  }
+}
+
+function atualizarVisual(parte) {
+  const frame = document.getElementById('previewFrame');
+  let html = '';
+
+  if (parte.tipo === 'html') {
+    html = parte.conteudo;
+  } else if (parte.tipo === 'css') {
+    html = `<!DOCTYPE html><html><head><style>${parte.conteudo}</style></head>
+    <body style="background:#1a1a2e;color:#eee;padding:20px;font-family:Arial">
+    <h2 style="color:#00d4ff">Preview CSS</h2>
+    <p>Este arquivo contém apenas estilos.</p>
+    <div class="exemplo" style="margin-top:16px">
+      <button>Botão exemplo</button>
+      <p>Parágrafo exemplo</p>
+    </div></body></html>`;
+  } else if (parte.tipo === 'js') {
+    html = `<!DOCTYPE html><html><head></head>
+    <body style="background:#1a1a2e;color:#eee;padding:20px;font-family:Arial,monospace">
+    <h2 style="color:#00d4ff">Preview JS — ${parte.nome}</h2>
+    <pre style="background:#0d1b2a;padding:14px;border-radius:8px;overflow:auto;font-size:0.78em;color:#69f0ae;max-height:300px">${escapeHtml(parte.conteudo.substring(0, 3000))}${parte.conteudo.length > 3000 ? '\n\n... (truncado para preview)' : ''}</pre>
+    </body></html>`;
+  } else {
+    html = `<!DOCTYPE html><html><body style="background:#1a1a2e;color:#eee;padding:20px;font-family:monospace">
+    <pre>${escapeHtml(parte.conteudo.substring(0, 2000))}</pre></body></html>`;
+  }
+
+  frame.srcdoc = html;
+}
+
+// ===================== DOWNLOADS =====================
+function baixarParte() {
+  if (!parteAtiva) return;
+  baixarParteId(parteAtiva);
+}
+
+function baixarParteId(id) {
+  const parte = partesGeradas.find(p => p.id === id);
+  if (!parte) return;
+  const tipo = parte.tipo === 'html' ? 'text/html' :
+               parte.tipo === 'css'  ? 'text/css'  :
+               parte.tipo === 'js'   ? 'text/javascript' : 'text/plain';
+  const blob = new Blob([parte.conteudo], { type: tipo });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = parte.nome;
+  a.click();
+}
+
+async function baixarTudo() {
+  if (typeof JSZip === 'undefined') {
+    alert('JSZip não carregou. Tente baixar cada parte individualmente.');
+    return;
+  }
+  const zip = new JSZip();
+  partesGeradas.forEach(p => zip.file(p.nome, p.conteudo));
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'projeto_modular.zip';
+  a.click();
+}
+
+function baixarIndice() {
+  const index = partesGeradas.find(p => p.id === 'index');
+  if (!index) return;
+  const blob = new Blob([index.conteudo], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'index.html';
+  a.click();
+}
+
+function copiarParte() {
+  const texto = document.getElementById('previewCodigo').value;
+  navigator.clipboard.writeText(texto)
+    .then(() => alert('✅ Código copiado!'))
+    .catch(() => {
+      document.getElementById('previewCodigo').select();
+      document.execCommand('copy');
+      alert('✅ Código copiado!');
+    });
+}
+
+// ===================== UTILS =====================
+function lerTexto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = reject;
+    reader.readAsText(file, 'UTF-8');
+  });
+}
+
+function addLog(msg) {
+  const log = document.getElementById('log');
+  if (document.getElementById('optLog').checked) {
+    log.style.display = 'block';
+    log.innerHTML += msg + '\n';
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+function limparTudo() {
+  arquivoAtual = null;
+  conteudoHTML = '';
+  partesGeradas = [];
+  parteAtiva = null;
+  arquivosZip = {};
+  document.getElementById('arquivoSelecionado').style.display = 'none';
+  document.getElementById('seletorPrincipal').style.display = 'none';
+  document.getElementById('partesArea').style.display = 'none';
+  document.getElementById('previewArea').style.display = 'none';
+  document.getElementById('log').innerHTML = '';
+  document.getElementById('log').style.display = 'none';
+  document.getElementById('btnDividir').disabled = true;
+  document.getElementById('fileInput').value = '';
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(1) + ' MB';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

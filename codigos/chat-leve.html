@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#16181d">
+<title>💬 Chat Leve</title>
+<!--
+  💬 CHAT LEVE (06/12-A) — o chat econômico, simples, num arquivo só.
+  - Só conversa: conversas, digitar, 🎤 ditado, 📎 anexo. Nada de caixinha de ferramentas.
+  - Cole QUALQUER chave: ele reconhece de quem é. Várias chaves: se uma falhar, vai a próxima.
+  - Econômico: vai para a IA só a SUA instrução + as últimas mensagens (você escolhe quantas).
+    Mostra quanto foi enviado. Nada escondido.
+  - Código grande chega fechado (▸ Abrir · 📋 · 💾).
+  - Sem chiclete, sem zoom. Chaves e conversas ficam SÓ neste aparelho.
+-->
+<style>
+:root{--bg:#16181d;--bg2:#1f2229;--bg3:#2a2e36;--tx:#e8eaed;--mut:#9aa3ad;--bd:#343943;--az:#2f6fed;--eu:#2b4f8f;--vm:#ef4444;--vd:#22c55e}
+@media (prefers-color-scheme:light){:root:not([data-tema="escuro"]){--bg:#f4f5f7;--bg2:#fff;--bg3:#eceef2;--tx:#17191d;--mut:#5d6672;--bd:#d6dae0;--eu:#dbe7ff;--vd:#15803d;--vm:#dc2626}}
+:root[data-tema="claro"]{--bg:#f4f5f7;--bg2:#fff;--bg3:#eceef2;--tx:#17191d;--mut:#5d6672;--bd:#d6dae0;--eu:#dbe7ff;--vd:#15803d;--vm:#dc2626}
+:root[data-tema="escuro"]{--bg:#16181d;--bg2:#1f2229;--bg3:#2a2e36;--tx:#e8eaed;--mut:#9aa3ad;--bd:#343943;--eu:#2b4f8f}
+*{box-sizing:border-box}
+html,body,*{overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg2);border-bottom:1px solid var(--bd);flex-shrink:0}
+header h1{flex:1;margin:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{min-width:42px;min-height:42px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:19px}
+.ic:active{background:var(--bg3)}
+#msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 12px 20px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.vazio{margin:12vh auto 0;max-width:420px;text-align:center;color:var(--mut)}
+.vazio b{color:var(--tx)}
+.m{display:flex;margin:10px 0}
+.m.eu{justify-content:flex-end}
+.bolha{max-width:min(88%,760px);padding:10px 13px;border-radius:16px;background:var(--bg2);border:1px solid var(--bd);overflow-wrap:anywhere}
+.m.eu .bolha{background:var(--eu);border-color:transparent;border-bottom-right-radius:4px}
+.m.ia .bolha{border-bottom-left-radius:4px}
+.m.erro .bolha{border-color:var(--vm);color:var(--vm)}
+.bolha p{margin:0 0 8px}.bolha p:last-child{margin:0}
+.bolha.longa{max-height:220px;overflow:hidden;position:relative}
+.bolha.longa::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(transparent,var(--eu))}
+.info{font-size:12px;color:var(--mut);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.info button{border:0;background:transparent;cursor:pointer;font-size:15px;padding:2px 4px;color:inherit}
+.vertudo{margin-top:4px;font-size:13px;border:1px solid var(--bd);background:transparent;border-radius:14px;padding:3px 10px;cursor:pointer}
+.cod{margin:8px 0;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg)}
+.cod-cab{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:4px 6px;background:var(--bg3);font-size:13px}
+.cod-cab span{flex:1;min-width:80px;overflow-wrap:anywhere}
+.cod-cab button{border:1px solid var(--bd);background:var(--bg2);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:13px}
+.cod pre{margin:0;padding:8px 10px;overflow-x:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:60vh;overscroll-behavior:contain}
+.cod.fechado pre{display:none}
+.bolha code.in{background:var(--bg3);padding:1px 5px;border-radius:5px;font-size:.9em}
+.pensando{color:var(--mut);font-style:italic}
+footer{flex-shrink:0;background:var(--bg2);border-top:1px solid var(--bd);padding:6px 8px}
+#anexos{display:flex;gap:6px;flex-wrap:wrap}
+#anexos span{font-size:12px;background:var(--bg3);border-radius:12px;padding:3px 8px}
+.linha-in{display:flex;gap:6px;align-items:flex-end}
+#txt{flex:1;resize:none;min-height:44px;max-height:40vh;padding:10px 12px;border-radius:20px;border:1px solid var(--bd);background:var(--bg);font-size:16px;line-height:1.4;overflow-y:auto}
+#enviar{min-width:46px;min-height:44px;border-radius:22px;border:0;background:var(--az);color:#fff;font-size:18px;cursor:pointer}
+#enviar.parar{background:var(--vm)}
+#mic.on{background:var(--vm);color:#fff}
+.gasto{font-size:12px;color:var(--mut);text-align:center;margin-top:3px}
+/* gavetas */
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20}
+.gaveta{position:fixed;top:0;bottom:0;left:0;width:min(86vw,360px);background:var(--bg2);z-index:21;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-shadow:4px 0 20px rgba(0,0,0,.3)}
+.gaveta.dir{left:auto;right:0;width:min(94vw,460px)}
+.gav-cab{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--bd)}
+.gav-cab b{flex:1;font-size:17px}
+.gav-corpo{flex:1;overflow-y:auto;padding:8px 10px 30px;overscroll-behavior:contain}
+.conv{display:flex;align-items:center;gap:6px;padding:10px 8px;border-radius:10px;cursor:pointer}
+.conv.on{background:var(--bg3)}
+.conv span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg2);cursor:pointer}
+.bt.f{background:var(--az);border-color:var(--az);color:#fff}
+.bt.vm{color:var(--vm);border-color:var(--vm)}
+.cx{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0}
+.cx h3{margin:0 0 6px;font-size:15px}
+.campo{width:100%;padding:9px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);font-size:16px;margin:4px 0 8px}
+textarea.campo{min-height:90px;resize:vertical}
+.mut{color:var(--mut);font-size:13px}
+.ok{color:var(--vd)}.ruim{color:var(--vm)}
+.ch{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.ch span{flex:1;overflow-wrap:anywhere}
+.ch button{min-height:34px;padding:2px 9px}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));max-width:92vw;background:#111827;color:#fff;padding:9px 14px;border-radius:12px;z-index:40;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+@media (orientation:landscape) and (max-height:520px){header{padding:2px 6px}.ic{min-height:36px;min-width:36px}#txt{max-height:28vh;min-height:40px}.gasto{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ic" id="b-conv" title="Conversas" aria-label="Conversas">☰</button>
+    <h1 id="titulo">💬 Chat Leve</h1>
+    <button class="ic" id="b-nova" title="Nova conversa" aria-label="Nova conversa">＋</button>
+    <button class="ic" id="b-cfg" title="Chaves e ajustes" aria-label="Ajustes">⚙️</button>
+  </header>
+  <div id="msgs"></div>
+  <footer>
+    <div id="anexos"></div>
+    <div class="linha-in">
+      <button class="ic" id="mic" title="Falar (ditado)" aria-label="Falar">🎤</button>
+      <textarea id="txt" rows="1" placeholder="Escreva ou toque em 🎤"></textarea>
+      <button class="ic" id="b-anexo" title="Anexar arquivo ou foto" aria-label="Anexar">📎</button>
+      <button id="enviar" title="Enviar" aria-label="Enviar">➤</button>
+    </div>
+    <div class="gasto" id="gasto"></div>
+    <input type="file" id="f-anexo" multiple hidden accept="image/*,.txt,.md,.html,.htm,.css,.js,.jsx,.ts,.tsx,.json,.py,.csv,.xml,.sql,.sh,.yml,.yaml">
+  </footer>
+</div>
+<div id="aviso" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const L = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const G = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { aviso('⚠ O aparelho não deixou guardar (sem espaço?). Apague conversas velhas.'); return false; } };
+  function aviso(t, ms) { const a = $('aviso'); a.textContent = t; a.hidden = false; clearTimeout(a._t); a._t = setTimeout(() => { a.hidden = true; }, ms || 3500); }
+
+  // ── ajustes ──
+  const CFG = Object.assign({ instrucao: '', lembrar: 8, tema: '', ler: false, voz: '' }, L('cl:cfg', {}));
+  const salvarCfg = () => G('cl:cfg', CFG);
+  if (CFG.tema) document.documentElement.dataset.tema = CFG.tema;
+
+  // ── as IAs (cole qualquer chave; se uma falhar, vai a próxima) ──
+  const PROV = {
+    claude: { nome: 'Claude (Anthropic)', tipo: 'claude', modelo: 'claude-haiku-4-5', imagem: true },
+    gemini: { nome: 'Gemini (Google)', tipo: 'gemini', modelo: 'gemini-2.5-flash', imagem: true },
+    groq: { nome: 'Groq', tipo: 'oa', url: 'https://api.groq.com/openai/v1/chat/completions', modelo: 'llama-3.3-70b-versatile' },
+    openrouter: { nome: 'OpenRouter', tipo: 'oa', url: 'https://openrouter.ai/api/v1/chat/completions', modelo: 'openrouter/auto', imagem: true },
+    openai: { nome: 'OpenAI (ChatGPT)', tipo: 'oa', url: 'https://api.openai.com/v1/chat/completions', modelo: 'gpt-4o-mini', imagem: true },
+    deepseek: { nome: 'DeepSeek', tipo: 'oa', url: 'https://api.deepseek.com/chat/completions', modelo: 'deepseek-chat' },
+    mistral: { nome: 'Mistral', tipo: 'oa', url: 'https://api.mistral.ai/v1/chat/completions', modelo: 'mistral-small-latest' },
+    perplexity: { nome: 'Perplexity', tipo: 'oa', url: 'https://api.perplexity.ai/chat/completions', modelo: 'sonar' },
+    xai: { nome: 'Grok (xAI)', tipo: 'oa', url: 'https://api.x.ai/v1/chat/completions', modelo: 'grok-3-mini' },
+    ollama: { nome: 'Ollama (computador, grátis)', tipo: 'oa', url: 'http://127.0.0.1:11434/v1/chat/completions', modelo: 'llama3.2', semChave: true },
+  };
+  function adivinhar(k) {
+    k = String(k || '').trim();
+    if (/^sk-ant-/.test(k)) return 'claude'; if (/^AIza|^AQ\./.test(k)) return 'gemini'; if (/^gsk_/.test(k)) return 'groq';
+    if (/^sk-or-/.test(k)) return 'openrouter'; if (/^pplx-/.test(k)) return 'perplexity'; if (/^xai-/.test(k)) return 'xai';
+    if (/^sk-proj-|^sk-svcacct-/.test(k)) return 'openai'; if (/^sk-[a-f0-9]{32}$/.test(k)) return 'deepseek';
+    if (/^[A-Za-z0-9]{32}$/.test(k)) return 'mistral'; if (/^sk-/.test(k)) return 'openai'; return '';
+  }
+  const chaves = () => L('cl:chaves', []);
+  const usaveis = () => chaves().filter((c) => c.chave || (PROV[c.prov] && PROV[c.prov].semChave));
+
+  /** msgs = [{role:'user'|'assistant', content, imagens:[{mime,b64}]}] */
+  async function perguntar(c, msgs, sinal) {
+    const P = PROV[c.prov], modelo = c.modelo || P.modelo, sys = CFG.instrucao.trim();
+    let r, j;
+    try {
+      if (P.tipo === 'gemini') {
+        const contents = msgs.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content || ' ' }].concat((m.imagens || []).map((im) => ({ inline_data: { mime_type: im.mime, data: im.b64 } }))) }));
+        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelo) + ':generateContent?key=' + encodeURIComponent(c.chave), { method: 'POST', signal: sinal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: sys ? { parts: [{ text: sys }] } : undefined, contents }) });
+        j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'erro ' + r.status);
+        const u = j.usageMetadata || {};
+        return { texto: ((((j.candidates || [])[0] || {}).content || {}).parts || []).map((x) => x.text || '').join(''), entrada: u.promptTokenCount, saida: u.candidatesTokenCount };
+      }
+      if (P.tipo === 'claude') {
+        const messages = msgs.map((m) => ({ role: m.role, content: (m.imagens || []).map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.mime, data: im.b64 } })).concat([{ type: 'text', text: m.content || ' ' }]) }));
+        r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: sinal, headers: { 'Content-Type': 'application/json', 'x-api-key': c.chave, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: modelo, max_tokens: 8000, system: sys || undefined, messages }) });
+        j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'erro ' + r.status);
+        return { texto: (j.content || []).map((x) => x.text || '').join(''), entrada: j.usage && j.usage.input_tokens, saida: j.usage && j.usage.output_tokens };
+      }
+      const messages = (sys ? [{ role: 'system', content: sys }] : []).concat(msgs.map((m) => (m.imagens && m.imagens.length && P.imagem)
+        ? { role: m.role, content: [{ type: 'text', text: m.content || ' ' }].concat(m.imagens.map((im) => ({ type: 'image_url', image_url: { url: 'data:' + im.mime + ';base64,' + im.b64 } }))) }
+        : { role: m.role, content: m.content || ' ' }));
+      const h = { 'Content-Type': 'application/json' }; if (c.chave) h.Authorization = 'Bearer ' + c.chave;
+      if (c.prov === 'openrouter') { h['X-Title'] = 'Chat Leve'; }
+      r = await fetch(P.url, { method: 'POST', signal: sinal, headers: h, body: JSON.stringify({ model: modelo, messages }) });
+      j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || 'erro ' + r.status);
+      return { texto: (((j.choices || [])[0] || {}).message || {}).content || '', entrada: j.usage && j.usage.prompt_tokens, saida: j.usage && j.usage.completion_tokens };
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+      if (e instanceof TypeError) throw new Error(c.prov === 'ollama' ? 'o Ollama não está ligado' : 'o navegador bloqueou ou está sem internet');
+      throw e;
+    }
+  }
+
+  // ── conversas (só neste aparelho; no máximo 40 — as mais velhas saem) ──
+  let convs = L('cl:convs', []), atual = L('cl:atual', null);
+  const conv = () => convs.find((c) => c.id === atual);
+  function guardar() { if (convs.length > 40) convs = convs.slice(0, 40); G('cl:convs', convs); G('cl:atual', atual); }
+  function nova() { const c = { id: Date.now().toString(36), titulo: 'Nova conversa', msgs: [] }; convs.unshift(c); atual = c.id; guardar(); pintar(); }
+
+  // ── formatar a resposta (texto simples + código fechado quando grande) ──
+  const EXT = { javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', tsx: 'tsx', jsx: 'jsx', html: 'html', css: 'css', json: 'json', python: 'py', py: 'py', bash: 'sh', sh: 'sh', sql: 'sql', md: 'md', xml: 'xml', yaml: 'yml', yml: 'yml', php: 'php' };
+  let codigos = [];
+  function formatar(t) {
+    const blocos = [];
+    t = String(t || '').replace(/```([^\n`]*)\n?([\s\S]*?)(?:```|$)/g, (_, info, cod) => { blocos.push({ lang: (info.trim().split(/\s+/)[0] || '').toLowerCase(), cod: cod.replace(/\n$/, '') }); return '\u0000' + (blocos.length - 1) + '\u0000'; });
+    t = esc(t).replace(/`([^`\n]+)`/g, '<code class="in">$1</code>').replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+      .replace(/^#{1,6}\s+(.+)$/gm, '<b>$1</b>').replace(/^\s*[-*•]\s+/gm, '• ')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    t = t.split(/\n{2,}/).map((p) => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
+    return t.replace(/(?:<p>)?\u0000(\d+)\u0000(?:<\/p>)?/g, (_, i) => {
+      const b = blocos[+i], n = b.cod.split('\n').length, id = codigos.push(b) - 1;
+      const m = /^\s*(?:\/\/|#|<!--|\/\*|--)\s*arquivo:\s*([^\s*>]+)/i.exec(b.cod);
+      const nome = m ? m[1] : 'codigo.' + (EXT[b.lang] || 'txt'); b.nome = nome;
+      const fechar = n > 18;
+      return '<div class="cod' + (fechar ? ' fechado' : '') + '"><div class="cod-cab">' + (fechar ? '<button data-abre="' + id + '">▸ Abrir</button>' : '') + '<span>📄 ' + esc(nome) + ' · ' + n + ' linha' + (n > 1 ? 's' : '') + '</span><button data-copia="' + id + '">📋</button><button data-baixa="' + id + '">💾</button></div><pre>' + esc(b.cod) + '</pre></div>';
+    });
+  }
+
+  // ── desenhar ──
+  function pintar() {
+    const c = conv(); codigos = [];
+    $('titulo').textContent = c && c.msgs.length ? c.titulo : '💬 Chat Leve';
+    const box = $('msgs');
+    if (!c || !c.msgs.length) {
+      const temChave = usaveis().length;
+      box.innerHTML = '<div class="vazio"><div style="font-size:42px">💬</div><b>Chat Leve</b><br><br>' + (temChave ? 'Escreva ou toque em 🎤 para falar.<br>Vai para a IA só a sua instrução e as últimas ' + CFG.lembrar + ' mensagens.' : 'Primeiro, ponha uma chave em <b>⚙️</b>.<br>(Gemini e Groq têm uso grátis.)') + '</div>';
+      return;
+    }
+    box.innerHTML = c.msgs.map((m, i) => {
+      const cls = m.role === 'user' ? 'eu' : m.erro ? 'erro' : 'ia';
+      const corpo = m.role === 'user' ? '<p>' + esc(m.visivel != null ? m.visivel : m.content).replace(/\n/g, '<br>') + '</p>' + (m.nomesAnexos ? '<div class="mut">📎 ' + esc(m.nomesAnexos.join(', ')) + '</div>' : '') : formatar(m.content);
+      const info = '<div class="info">' + (m.de ? esc(m.de) + ' · ' : '') + (m.gasto ? esc(m.gasto) : '') +
+        '<button data-cp="' + i + '" title="Copiar">📋</button>' + (m.role !== 'user' && !m.erro && 'speechSynthesis' in window ? '<button data-ouve="' + i + '" title="Ouvir">🔊</button>' : '') +
+        (i === c.msgs.length - 1 && m.role !== 'user' ? '<button data-denovo="1" title="Pedir de novo">🔄</button>' : '') + '<button data-apaga="' + i + '" title="Apagar">🗑</button></div>';
+      return '<div class="m ' + cls + '"><div><div class="bolha">' + corpo + '</div>' + info + '</div></div>';
+    }).join('');
+    box.querySelectorAll('.m.eu .bolha').forEach((b) => { if (b.scrollHeight > 300) { b.classList.add('longa'); const v = document.createElement('button'); v.className = 'vertudo'; v.textContent = '▾ Ver tudo'; v.onclick = () => { const l = b.classList.toggle('longa'); v.textContent = l ? '▾ Ver tudo' : '▴ Encolher'; }; b.after(v); } });
+    box.scrollTop = box.scrollHeight;
+  }
+  $('msgs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const c = conv();
+    if (b.dataset.abre != null) { const cd = b.closest('.cod'); const f = cd.classList.toggle('fechado'); b.textContent = f ? '▸ Abrir' : '▾ Fechar'; }
+    if (b.dataset.copia != null) copiar(codigos[+b.dataset.copia].cod);
+    if (b.dataset.baixa != null) { const k = codigos[+b.dataset.baixa]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([k.cod], { type: 'text/plain;charset=utf-8' })); a.download = k.nome.split('/').pop(); document.body.appendChild(a); a.click(); a.remove(); }
+    if (b.dataset.cp != null) copiar(c.msgs[+b.dataset.cp].content);
+    if (b.dataset.ouve != null) falar(c.msgs[+b.dataset.ouve].content);
+    if (b.dataset.denovo) { c.msgs.pop(); guardar(); pintar(); enviar(true); }
+    if (b.dataset.apaga != null) { if (b.dataset.armado) { c.msgs.splice(+b.dataset.apaga, 1); guardar(); pintar(); } else { b.dataset.armado = '1'; b.textContent = 'Apagar?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armado; b.textContent = '🗑'; } }, 3000); } }
+  });
+  async function copiar(t) { try { await navigator.clipboard.writeText(t); aviso('📋 Copiado.'); } catch (e) { const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); aviso('📋 Copiado.'); } catch (er) {} x.remove(); } }
+
+  // ── enviar ──
+  let anexos = [], controle = null;
+  const estimar = (s) => Math.ceil(String(s || '').length / 4);
+  async function enviar(repetir) {
+    if (controle) { controle.abort(); return; }
+    let c = conv(); if (!c) { nova(); c = conv(); }
+    const lista = usaveis();
+    if (!lista.length) { aviso('Ponha uma chave em ⚙️ primeiro.'); abrirCfg(); return; }
+    if (!repetir) {
+      let t = $('txt').value.trim(); if (!t && !anexos.length) return; const visivel = t;
+      const textos = anexos.filter((a) => a.texto != null), imagens = anexos.filter((a) => a.b64).map((a) => ({ mime: a.mime, b64: a.b64 }));
+      if (textos.length) t += '\n\n' + textos.map((a) => 'Arquivo ' + a.nome + ':\n```\n' + a.texto + '\n```').join('\n\n');
+      c.msgs.push({ role: 'user', content: t, visivel: textos.length ? visivel : undefined, imagens: imagens.length ? imagens : undefined, nomesAnexos: anexos.length ? anexos.map((a) => a.nome) : undefined });
+      if (c.titulo === 'Nova conversa') c.titulo = ($('txt').value.trim() || anexos.map((a) => a.nome).join(', ')).slice(0, 50) || 'Conversa';
+      $('txt').value = ''; ajustarTxt(); anexos = []; pintarAnexos();
+      convs = [c].concat(convs.filter((x) => x !== c)); guardar(); pintar();
+    }
+    // econômico: só as últimas N mensagens (as imagens só da última)
+    const ult = c.msgs.filter((m) => !m.erro).slice(-Math.max(1, CFG.lembrar));
+    while (ult.length && ult[0].role !== 'user') ult.shift();
+    const envio = ult.map((m, i) => ({ role: m.role, content: m.content, imagens: i === ult.length - 1 ? m.imagens : undefined }));
+    const est = estimar(CFG.instrucao) + envio.reduce((s, m) => s + estimar(m.content), 0);
+    const box = $('msgs'); const pens = document.createElement('div'); pens.className = 'm ia'; pens.innerHTML = '<div class="bolha pensando">⏳ pensando…</div>'; box.appendChild(pens); box.scrollTop = box.scrollHeight;
+    controle = new AbortController(); $('enviar').classList.add('parar'); $('enviar').textContent = '⏹';
+    const erros = [];
+    try {
+      for (const k of lista) {
+        pens.firstChild.textContent = '⏳ ' + PROV[k.prov].nome + ' pensando…';
+        try {
+          const r = await perguntar(k, envio, controle.signal);
+          const ent = r.entrada || est, sai = r.saida || estimar(r.texto);
+          c.msgs.push({ role: 'assistant', content: r.texto || '(resposta vazia)', de: PROV[k.prov].nome, gasto: '↑' + ent + ' ↓' + sai + ' tokens' + (r.entrada ? '' : ' (aprox.)') });
+          $('gasto').textContent = 'Última: enviou ' + ent + ' tokens (instrução + ' + envio.length + ' mensagem(ns)) · recebeu ' + sai;
+          if (CFG.ler) falar(r.texto);
+          return;
+        } catch (e) { if (e.name === 'AbortError') throw e; erros.push(PROV[k.prov].nome + ': ' + e.message); }
+      }
+      c.msgs.push({ role: 'assistant', erro: true, content: 'Nenhuma IA respondeu:\n' + erros.join('\n') });
+    } catch (e) { if (e.name === 'AbortError') aviso('⏹ Parei.'); }
+    finally { controle = null; $('enviar').classList.remove('parar'); $('enviar').textContent = '➤'; guardar(); pintar(); }
+  }
+  $('enviar').onclick = () => enviar(false);
+  $('txt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enviar(false); } });
+  function ajustarTxt() { const t = $('txt'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, innerHeight * 0.4) + 'px'; }
+  $('txt').addEventListener('input', ajustarTxt);
+
+  // ── anexos ──
+  $('b-anexo').onclick = () => $('f-anexo').click();
+  $('f-anexo').onchange = async () => {
+    for (const f of $('f-anexo').files) {
+      if (/^image\//.test(f.type)) {
+        if (f.size > 4 * 1024 * 1024) { aviso('⚠ Foto ' + f.name + ' é grande demais (máx. 4 MB).'); continue; }
+        const b64 = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(f); });
+        anexos.push({ nome: f.name, mime: f.type, b64 });
+      } else {
+        if (f.size > 300 * 1024) { aviso('⚠ ' + f.name + ' é grande (' + Math.round(f.size / 1024) + ' KB): gastaria muito. Mande só a parte que precisa.', 6000); continue; }
+        anexos.push({ nome: f.name, texto: await f.text() });
+      }
+    }
+    $('f-anexo').value = ''; pintarAnexos();
+  };
+  function pintarAnexos() { $('anexos').innerHTML = anexos.map((a, i) => '<span>' + (a.b64 ? '🖼 ' : '📄 ') + esc(a.nome) + ' <button data-tira="' + i + '" style="border:0;background:none;cursor:pointer">✕</button></span>').join(''); }
+  $('anexos').onclick = (e) => { const b = e.target.closest('[data-tira]'); if (b) { anexos.splice(+b.dataset.tira, 1); pintarAnexos(); } };
+
+  // ── 🎤 ditado (grátis, do aparelho) ──
+  let rec = null;
+  $('mic').onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { aviso('Este aparelho não tem ditado aqui. Use o 🎤 do teclado.'); return; }
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = false;
+    const base = $('txt').value;
+    let falado = '';
+    rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) falado += (falado ? ' ' : '') + e.results[i][0].transcript.trim(); $('txt').value = (base ? base + ' ' : '') + falado; ajustarTxt(); };
+    rec.onend = () => { rec = null; $('mic').classList.remove('on'); };
+    rec.onerror = (e) => { if (e.error === 'not-allowed') aviso('O microfone foi bloqueado. Libere nas permissões do app/navegador.'); };
+    try { rec.start(); $('mic').classList.add('on'); aviso('🎤 Ouvindo… toque de novo para parar.'); } catch (e) { rec = null; }
+  };
+  // 🔊 ouvir (voz do aparelho; escolha a voz em ⚙️)
+  function falar(t) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const limpo = String(t).replace(/```[\s\S]*?```/g, ' (código) ').replace(/[*#`>_]/g, '').slice(0, 4000);
+    const u = new SpeechSynthesisUtterance(limpo); u.lang = 'pt-BR';
+    const vs = speechSynthesis.getVoices(); const v = vs.find((x) => x.name === CFG.voz) || vs.find((x) => /pt-br-x-pte/i.test(x.name)) || vs.find((x) => /^pt(-|_)BR/i.test(x.lang));
+    if (v) u.voice = v; speechSynthesis.speak(u);
+  }
+
+  // ── gavetas: conversas e ajustes ──
+  function gaveta(dir, titulo, html, ligar) {
+    fecharGaveta();
+    const f = document.createElement('div'); f.className = 'fundo'; f.id = 'g-fundo';
+    const g = document.createElement('div'); g.className = 'gaveta' + (dir ? ' dir' : ''); g.id = 'g';
+    g.innerHTML = '<div class="gav-cab"><b>' + titulo + '</b><button class="ic" data-fecha="1" aria-label="Fechar">✕</button></div><div class="gav-corpo">' + html + '</div>';
+    f.onclick = fecharGaveta; g.addEventListener('click', (e) => { if (e.target.closest('[data-fecha]')) fecharGaveta(); });
+    document.body.appendChild(f); document.body.appendChild(g); ligar && ligar(g);
+  }
+  function fecharGaveta() { ['g', 'g-fundo'].forEach((i) => { const x = $(i); if (x) x.remove(); }); }
+  $('b-conv').onclick = () => {
+    gaveta(false, '☰ Conversas', '<button class="bt f" id="g-nova" style="width:100%">＋ Nova conversa</button>' +
+      (convs.length ? convs.map((c) => '<div class="conv' + (c.id === atual ? ' on' : '') + '" data-id="' + c.id + '"><span>' + esc(c.titulo) + '</span><button class="bt" data-del="' + c.id + '" style="min-height:32px;padding:2px 8px">🗑</button></div>').join('') : '<p class="mut">Nenhuma conversa ainda.</p>') +
+      '<p class="mut">Guardadas só neste aparelho (no máximo 40: as mais velhas saem sozinhas).</p>' + (convs.length ? '<button class="bt" id="g-exp">⬇ Baixar todas (backup)</button>' : ''),
+      (g) => {
+        g.querySelector('#g-nova').onclick = () => { nova(); fecharGaveta(); };
+        g.querySelectorAll('.conv').forEach((el) => { el.onclick = (e) => { if (e.target.closest('[data-del]')) return; atual = el.dataset.id; guardar(); pintar(); fecharGaveta(); }; });
+        g.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { if (!b.dataset.armado) { b.dataset.armado = '1'; b.textContent = 'Apagar?'; return; } convs = convs.filter((c) => c.id !== b.dataset.del); if (atual === b.dataset.del) atual = convs[0] ? convs[0].id : null; guardar(); pintar(); $('b-conv').onclick(); }; });
+        const ex = g.querySelector('#g-exp'); if (ex) ex.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(convs.map((c) => ({ titulo: c.titulo, msgs: c.msgs.map((m) => ({ role: m.role, content: m.content })) })), null, 1)], { type: 'application/json' })); a.download = 'chat-leve-conversas.json'; document.body.appendChild(a); a.click(); a.remove(); };
+      });
+  };
+  $('b-nova').onclick = () => { if (conv() && !conv().msgs.length) return; nova(); aviso('＋ Conversa nova.'); };
+
+  function abrirCfg() {
+    const ks = chaves();
+    const vozes = ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter((v) => /^pt/i.test(v.lang));
+    gaveta(true, '⚙️ Chaves e ajustes',
+      '<div class="cx"><h3>🔑 Chaves das IAs</h3><p class="mut">Cole qualquer chave: eu reconheço de quem é. A ⭐ 1ª é a principal; se falhar (sem crédito, fora do ar), vai a próxima sozinho.</p>' +
+        (ks.length ? ks.map((c, i) => '<div class="ch"><span>' + (i ? (i + 1) + '. ' : '⭐ ') + '<b>' + esc((PROV[c.prov] || {}).nome || c.prov) + '</b><br><small class="mut">' + (c.chave ? '••••' + esc(c.chave.slice(-4)) : 'sem chave') + (c.modelo ? ' · ' + esc(c.modelo) : '') + '</small></span>' + (i ? '<button class="bt" data-sobe="' + i + '">⬆</button>' : '') + '<button class="bt" data-tst="' + i + '">🧪</button><button class="bt vm" data-tira="' + i + '">🗑</button></div>').join('') : '<p>Nenhuma chave ainda.</p>') +
+        '<input class="campo" id="c-chave" type="password" autocomplete="off" placeholder="cole a chave aqui (nunca em chat!)" style="margin-top:10px"><div class="mut" id="c-quem"></div>' +
+        '<select class="campo" id="c-prov">' + Object.keys(PROV).map((k) => '<option value="' + k + '">' + esc(PROV[k].nome) + '</option>').join('') + '</select>' +
+        '<input class="campo" id="c-modelo" placeholder="modelo (vazio = automático)">' +
+        '<button class="bt f" id="c-add">💾 Guardar e testar</button><p id="c-msg"></p>' +
+        '<p class="mut">🔒 As chaves ficam só neste aparelho. Gemini e Groq têm uso grátis.</p></div>' +
+      '<div class="cx"><h3>✍️ Instrução para a IA</h3><p class="mut">Vai SÓ o que você escrever aqui (nada escondido). Vazio = nada.</p><textarea class="campo" id="c-inst" placeholder="ex.: Responda em português do Brasil, simples. Código: arquivo inteiro.">' + esc(CFG.instrucao) + '</textarea></div>' +
+      '<div class="cx"><h3>💰 Economia</h3><label>Mandar as últimas <select id="c-lembrar">' + [2, 4, 6, 8, 12, 20, 40].map((n) => '<option' + (n === CFG.lembrar ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> mensagens</label><p class="mut">Menos mensagens = gasta menos, mas a IA lembra menos da conversa.</p></div>' +
+      '<div class="cx"><h3>🔊 Ouvir as respostas</h3><label><input type="checkbox" id="c-ler"' + (CFG.ler ? ' checked' : '') + '> ler as respostas sozinho</label><select class="campo" id="c-voz"><option value="">voz automática (pt-BR)</option>' + vozes.map((v) => '<option' + (v.name === CFG.voz ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') + '</select><p class="mut">Usa a voz do próprio aparelho (grátis). Em cada resposta tem 🔊.</p></div>' +
+      '<div class="cx"><h3>🌓 Aparência</h3><select class="campo" id="c-tema"><option value="">igual ao celular</option><option value="escuro"' + (CFG.tema === 'escuro' ? ' selected' : '') + '>escuro</option><option value="claro"' + (CFG.tema === 'claro' ? ' selected' : '') + '>claro</option></select></div>',
+      (g) => {
+        const q = (s) => g.querySelector(s);
+        q('#c-chave').oninput = () => { const k = q('#c-chave').value.trim(), a = adivinhar(k); q('#c-quem').textContent = k ? (a ? '✅ Parece chave do ' + PROV[a].nome : '❓ Não reconheci: escolha abaixo de quem é') : ''; if (a) q('#c-prov').value = a; };
+        q('#c-add').onclick = async () => {
+          const c = { prov: q('#c-prov').value, chave: q('#c-chave').value.trim(), modelo: q('#c-modelo').value.trim() };
+          if (!c.chave && !PROV[c.prov].semChave) { q('#c-msg').textContent = '⚠ Cole a chave.'; return; }
+          const l = chaves().filter((x) => !(x.prov === c.prov && x.chave === c.chave)); l.push(c); G('cl:chaves', l);
+          abrirCfg(); testar(c); pintar();
+        };
+        g.querySelectorAll('[data-tira]').forEach((b) => { b.onclick = () => { const l = chaves(); l.splice(+b.dataset.tira, 1); G('cl:chaves', l); abrirCfg(); pintar(); }; });
+        g.querySelectorAll('[data-sobe]').forEach((b) => { b.onclick = () => { const l = chaves(), i = +b.dataset.sobe; [l[i - 1], l[i]] = [l[i], l[i - 1]]; G('cl:chaves', l); abrirCfg(); }; });
+        g.querySelectorAll('[data-tst]').forEach((b) => { b.onclick = () => testar(chaves()[+b.dataset.tst]); });
+        q('#c-inst').oninput = () => { CFG.instrucao = q('#c-inst').value; salvarCfg(); };
+        q('#c-lembrar').onchange = () => { CFG.lembrar = +q('#c-lembrar').value; salvarCfg(); };
+        q('#c-ler').onchange = () => { CFG.ler = q('#c-ler').checked; salvarCfg(); };
+        q('#c-voz').onchange = () => { CFG.voz = q('#c-voz').value; salvarCfg(); falar('Esta é a voz escolhida.'); };
+        q('#c-tema').onchange = () => { CFG.tema = q('#c-tema').value; salvarCfg(); if (CFG.tema) document.documentElement.dataset.tema = CFG.tema; else delete document.documentElement.dataset.tema; };
+      });
+  }
+  async function testar(c) {
+    const m = $('c-msg'); if (m) m.textContent = '⏳ Testando ' + PROV[c.prov].nome + '…';
+    try { const r = await perguntar(c, [{ role: 'user', content: 'Responda só: ok' }]); const mm = $('c-msg'); if (mm) mm.innerHTML = '<span class="ok">✅ ' + esc(PROV[c.prov].nome) + ' respondeu: ' + esc(String(r.texto).slice(0, 30)) + '</span>'; }
+    catch (e) { const mm = $('c-msg'); if (mm) mm.innerHTML = '<span class="ruim">⚠ ' + esc(PROV[c.prov].nome) + ': ' + esc(e.message) + '</span>'; }
+  }
+  $('b-cfg').onclick = abrirCfg;
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+
+  // começar
+  if (!conv()) { if (convs[0]) atual = convs[0].id; }
+  pintar();
+  window.__chat = { enviar, conv: () => conv(), CFG };
+})();
+</script>
+</body>
+</html>

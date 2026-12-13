@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExtractorJuridico.tsx (versão HTML)</title>
+<script>(function(){var faixa=null;function aviso(t,cor){if(!faixa){faixa=document.createElement("div");faixa.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483647;max-height:40vh;overflow:auto;background:#7f1d1d;color:#fff;font:13px/1.4 system-ui;padding:6px 10px;white-space:pre-wrap";faixa.onclick=function(){faixa.style.display=faixa.style.maxHeight==="22px"?"":"";faixa.style.maxHeight=faixa.style.maxHeight==="22px"?"40vh":"22px"};document.documentElement.appendChild(faixa)}var d=document.createElement("div");if(cor)d.style.color=cor;d.textContent=t;faixa.appendChild(d)}window.__ENV__={MODE:"production",DEV:false,PROD:true,BASE_URL:"/",SSR:false};addEventListener("error",function(e){aviso("❌ "+(e.message||"erro"))});addEventListener("unhandledrejection",function(e){aviso("❌ "+(e.reason&&e.reason.message||e.reason))});var f0=window.fetch;window.fetch=function(u,o){var s=String(u&&u.url||u);if(/^\/(api|auth|socket)/.test(s)||/^\/[^/]/.test(s)&&!/\.(js|css|png|svg|json|ico|webmanifest)$/i.test(s)){aviso("🔌 sem servidor: "+((o&&o.method)||"GET")+" "+s,"#fde68a");return Promise.resolve(new Response(JSON.stringify({erro:"sem servidor (versão HTML)"}),{status:503,headers:{"Content-Type":"application/json"}}))}return f0.apply(this,arguments)};try{if(location.protocol!=="file:"&&location.protocol!=="blob:")history.replaceState(null,"",location.pathname.replace(/[^/]*$/,"")||"/")}catch(e){}window.__aviso=aviso})();</script>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>tailwind.config={darkMode:"class",theme:{extend:{colors:{border:"hsl(var(--border))",input:"hsl(var(--input))",ring:"hsl(var(--ring))",background:"hsl(var(--background))",foreground:"hsl(var(--foreground))",primary:{DEFAULT:"hsl(var(--primary))",foreground:"hsl(var(--primary-foreground))"},secondary:{DEFAULT:"hsl(var(--secondary))",foreground:"hsl(var(--secondary-foreground))"},destructive:{DEFAULT:"hsl(var(--destructive))",foreground:"hsl(var(--destructive-foreground))"},muted:{DEFAULT:"hsl(var(--muted))",foreground:"hsl(var(--muted-foreground))"},accent:{DEFAULT:"hsl(var(--accent))",foreground:"hsl(var(--accent-foreground))"},popover:{DEFAULT:"hsl(var(--popover))",foreground:"hsl(var(--popover-foreground))"},card:{DEFAULT:"hsl(var(--card))",foreground:"hsl(var(--card-foreground))"}},borderRadius:{lg:"var(--radius)",md:"calc(var(--radius) - 2px)",sm:"calc(var(--radius) - 4px)"}}}};</script>
+<style>:root{--background:0 0% 100%;--foreground:222 47% 11%;--card:0 0% 100%;--card-foreground:222 47% 11%;--popover:0 0% 100%;--popover-foreground:222 47% 11%;--primary:221 83% 53%;--primary-foreground:210 40% 98%;--secondary:210 40% 96%;--secondary-foreground:222 47% 11%;--muted:210 40% 96%;--muted-foreground:215 16% 47%;--accent:210 40% 96%;--accent-foreground:222 47% 11%;--destructive:0 72% 51%;--destructive-foreground:210 40% 98%;--border:214 32% 91%;--input:214 32% 91%;--ring:221 83% 53%;--radius:0.5rem}html,body{overscroll-behavior:none}</style>
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom":"https://esm.sh/react-dom@18.3.1?external=react","react-dom/client":"https://esm.sh/react-dom@18.3.1/client?external=react"}}</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/plain" data-p="ExtractorJuridico.tsx">import { useState } from "react";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+const C = {
+  bg: "#111a0e",
+  bg2: "#192113",
+  bg3: "#1f2918",
+  bg4: "#283420",
+  bord: "#2d3d25",
+  text: "#e8ead0",
+  muted: "#8a9a72",
+  gold: "#4a7c3f",
+  green: "#4a7c3f",
+  red: "#ef4444"
+};
+const SHORTCUTS = [{
+  label: "Cálculo Jurídico",
+  url: "https://www.calculojuridico.com.br"
+}, {
+  label: "Calculadora Jurídica",
+  url: "https://calculadorajuridica.com.br"
+}, {
+  label: "Previdenciário.com",
+  url: "https://previdenciario.com.br"
+}, {
+  label: "JusBrasil",
+  url: "https://www.jusbrasil.com.br"
+}, {
+  label: "INSS Digital",
+  url: "https://meu.inss.gov.br"
+}, {
+  label: "STJ",
+  url: "https://www.stj.jus.br"
+}, {
+  label: "STF",
+  url: "https://portal.stf.jus.br"
+}, {
+  label: "TCU",
+  url: "https://portal.tcu.gov.br"
+}, {
+  label: "TRT-3 (MG)",
+  url: "https://www.trt3.jus.br"
+}, {
+  label: "TJMG",
+  url: "https://www.tjmg.jus.br"
+}, {
+  label: "TJSP (eSAJ)",
+  url: "https://esaj.tjsp.jus.br"
+}, {
+  label: "Consulta Proc. CNJ",
+  url: "https://www.cnj.jus.br/sistemas/processo-judicial-eletronico-pje/"
+}];
+const PROXY_NAMES = ["allorigins.win", "corsproxy.io", "codetabs.com", "servidor próprio"];
+async function fetchViaProxy(url, onStatus) {
+  const proxies = [u => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`, u => `https://corsproxy.io/?${encodeURIComponent(u)}`, u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`];
+  for (let i = 0; i < proxies.length; i++) {
+    try {
+      onStatus(`Proxy ${i + 1}/3: ${PROXY_NAMES[i]}…`);
+      const r = await fetch(proxies[i](url), {
+        signal: AbortSignal.timeout(14000)
+      });
+      if (!r.ok) continue;
+      let d;
+      try {
+        d = await r.json();
+      } catch {
+        return await r.text();
+      }
+      const h = d.contents ?? d.data ?? d;
+      if (typeof h === "string" && h.length > 80) return h;
+    } catch (e) {
+      if (i === proxies.length - 1) {
+        // Last resort: our own backend proxy
+        try {
+          onStatus(`Proxy 4/4: ${PROXY_NAMES[3]}…`);
+          const base = (window.__ENV__).BASE_URL?.replace(/\/$/, "") || "";
+          const r = await fetch(`${base}/api/proxy?url=${encodeURIComponent(url)}`, {
+            signal: AbortSignal.timeout(20000)
+          });
+          if (r.ok) return await r.text();
+        } catch {}
+        throw e;
+      }
+    }
+  }
+  throw new Error("Todos os proxies falharam. Tente outra URL.");
+}
+function parseMeta(html, base) {
+  const g = p => (html.match(p)?.[1] ?? "").trim();
+  return {
+    title: g(/<title[^>]*>([^<]*)<\/title>/i),
+    desc: g(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i) || g(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i),
+    lang: g(/<html[^>]+lang=["']([^"']*)["']/i),
+    gen: g(/<meta[^>]+name=["']generator["'][^>]+content=["']([^"']*)["']/i),
+    url: base
+  };
+}
+function parseAssets(html, base) {
+  const seen = new Set();
+  const out = [];
+  const rules = [[/<script[^>]+src=["']([^"']+)["']/gi, "script"], [/<link[^>]+href=["']([^"']+\.css[^"']*)["']/gi, "stylesheet"], [/<img[^>]+src=["']([^"']+)["']/gi, "image"], [/<link[^>]+href=["']([^"']+\.(?:woff2?|ttf|otf|eot))["']/gi, "font"]];
+  rules.forEach(([p, t]) => {
+    let m;
+    p.lastIndex = 0;
+    while ((m = p.exec(html)) !== null) {
+      try {
+        const s = m[1].trim();
+        if (!s || s.startsWith("data:")) continue;
+        const abs = s.startsWith("http") ? s : new URL(s, base).toString();
+        if (!seen.has(abs)) {
+          seen.add(abs);
+          out.push({
+            url: abs,
+            type: t,
+            name: s.split("/").pop()?.split("?")[0] || s
+          });
+        }
+      } catch {}
+    }
+  });
+  return out.slice(0, 300);
+}
+function parseLinks(html, base) {
+  const seen = new Set();
+  const out = [];
+  const bh = new URL(base).hostname;
+  let m;
+  const p = /<a[^>]+href=["']([^"'#][^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  while ((m = p.exec(html)) !== null) {
+    try {
+      const h = m[1].trim();
+      if (!h || h.startsWith("javascript:") || h.startsWith("mailto:")) continue;
+      const abs = h.startsWith("http") ? h : new URL(h, base).toString();
+      if (!seen.has(abs)) {
+        seen.add(abs);
+        const txt = m[2].replace(/<[^>]+>/g, "").trim().slice(0, 80);
+        out.push({
+          url: abs,
+          text: txt || "(sem texto)",
+          ext: new URL(abs).hostname !== bh
+        });
+      }
+    } catch {}
+  }
+  return out.slice(0, 300);
+}
+function parseScripts(html) {
+  const out = [];
+  let m;
+  let idx = 0;
+  const p = /<script(?![^>]+src=)[^>]*>([\s\S]*?)<\/script>/gi;
+  while ((m = p.exec(html)) !== null) {
+    const c = (m[1] || "").trim();
+    if (!c || c.length < 30) continue;
+    const hc = /calc[uú]|c[aá]lculo|remuner|sal[aá]rio|benef[ií]cio|previdenci|inss|fator\s*previd|aposentad|pens[aã]o|corre[çc][aã]o|coeficiente|rmc|rma|segurado|competência|contrib|parcela|honorár|adiantamento|férias|rescisão|trabalhista/i.test(c);
+    const hf = /Math\.|function\s+calc|=\s*[\d.]+\s*[\*\/\+\-]|parseFloat|parseInt|\.toFixed\(|f[oó]rmula|aliq|juros|amortiz|desconto/i.test(c);
+    const ha = /fetch\s*\(|XMLHttpRequest|\.ajax\s*\(|axios\.|\.post\s*\(|\.get\s*\(/i.test(c);
+    out.push({
+      i: idx++,
+      full: c,
+      pre: c.slice(0, 500),
+      size: c.length,
+      hc,
+      hf,
+      ha
+    });
+  }
+  return out;
+}
+function parseApis(html, base) {
+  const out = [];
+  const seen = new Set();
+  const patterns = [/fetch\s*\(\s*['"`]([^'"`\s]+)['"`]/g, /['"`](\/api\/[^'"`\s?#]{2,})['"`]/g, /action=["']([^"']+\.(?:php|aspx|jsp|do)[^"']*)["']/gi];
+  patterns.forEach(p => {
+    let m;
+    while ((m = p.exec(html)) !== null) {
+      try {
+        let u = m[1];
+        if (u.startsWith("/")) u = new URL(u, base).toString();
+        if (!u.startsWith("http")) continue;
+        const k = new URL(u).pathname;
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push({
+            url: u,
+            path: k
+          });
+        }
+      } catch {}
+    }
+  });
+  return out.slice(0, 80);
+}
+const TECH_SIG = {
+  "React": [/react(?:\.min)?\.js/, /__REACT_/, /data-reactroot/],
+  "Next.js": [/__NEXT_DATA__/, /\/_next\/static/],
+  "Vue.js": [/vue(?:\.min)?\.js/, /__vue_/],
+  "Angular": [/angular(?:\.min)?\.js/, /ng-version/],
+  "jQuery": [/jquery(?:\.min)?\.js/, /\$\(document\)\.ready/],
+  "Bootstrap": [/bootstrap(?:\.min)?\.css/],
+  "WordPress": [/wp-content/, /wp-includes/],
+  "PHP": [/\.php/, /PHPSESSID/],
+  "Tailwind": [/tailwindcss/],
+  "Vite": [/\/@vite\//]
+};
+function detectTech(html) {
+  return Object.entries(TECH_SIG).filter(([, pp]) => pp.some(p => p.test(html))).map(([n]) => n);
+}
+function parseAll(html, base) {
+  return {
+    meta: parseMeta(html, base),
+    assets: parseAssets(html, base),
+    links: parseLinks(html, base),
+    scripts: parseScripts(html),
+    tech: detectTech(html),
+    apis: parseApis(html, base)
+  };
+}
+function dlBlob(content, name, type = "text/plain;charset=utf-8") {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {
+    type
+  }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const S = {
+  page: {
+    background: C.bg,
+    color: C.text,
+    minHeight: "100dvh",
+    fontFamily: "'Inter',sans-serif"
+  },
+  header: {
+    background: C.bg2,
+    borderBottom: `1px solid ${C.bord}`,
+    padding: "12px 16px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    position: "sticky",
+    top: 0,
+    zIndex: 100
+  },
+  card: {
+    background: C.bg2,
+    border: `1px solid ${C.bord}`,
+    borderRadius: 10,
+    padding: 16,
+    marginBottom: 14
+  },
+  cardTitle: {
+    fontSize: 12,
+    fontWeight: 700,
+    color: C.muted,
+    textTransform: "uppercase",
+    letterSpacing: "0.06em",
+    marginBottom: 12
+  },
+  input: {
+    flex: 1,
+    background: C.bg3,
+    border: `1px solid ${C.bord}`,
+    borderRadius: 6,
+    padding: "8px 12px",
+    color: C.text,
+    fontSize: 13,
+    outline: "none"
+  },
+  select: {
+    background: C.bg3,
+    border: `1px solid ${C.bord}`,
+    borderRadius: 6,
+    padding: "8px 12px",
+    color: C.text,
+    fontSize: 13,
+    outline: "none"
+  },
+  btnGold: {
+    background: C.gold,
+    color: "#111",
+    border: "none",
+    borderRadius: 6,
+    padding: "8px 18px",
+    fontSize: 13,
+    fontWeight: 700,
+    cursor: "pointer"
+  },
+  btnGreen: {
+    background: C.green,
+    color: "#fff",
+    border: "none",
+    borderRadius: 6,
+    padding: "8px 18px",
+    fontSize: 13,
+    fontWeight: 700,
+    cursor: "pointer"
+  },
+  btnGhost: {
+    background: C.bg4,
+    color: C.text,
+    border: `1px solid ${C.bord}`,
+    borderRadius: 6,
+    padding: "6px 12px",
+    fontSize: 12,
+    cursor: "pointer"
+  },
+  btnSm: {
+    padding: "4px 10px",
+    fontSize: 11
+  },
+  badge: {
+    display: "inline-flex",
+    alignItems: "center",
+    padding: "2px 8px",
+    borderRadius: 10,
+    fontSize: 10,
+    fontWeight: 700
+  },
+  shortcut: {
+    padding: "5px 12px",
+    borderRadius: 16,
+    border: `1px solid ${C.gold}44`,
+    background: `${C.gold}0d`,
+    color: C.gold,
+    fontSize: 11,
+    cursor: "pointer"
+  },
+  tab: {
+    padding: "6px 14px",
+    borderRadius: 6,
+    border: "none",
+    background: "none",
+    color: C.muted,
+    fontSize: 12,
+    fontWeight: 500,
+    cursor: "pointer"
+  },
+  tabActive: {
+    background: C.bg3,
+    color: C.text
+  },
+  listBox: {
+    border: `1px solid ${C.bord}`,
+    borderRadius: 8,
+    maxHeight: 360,
+    overflowY: "auto"
+  },
+  listRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    padding: "7px 12px",
+    borderBottom: `1px solid ${C.bord}66`,
+    fontSize: 11
+  },
+  metaBox: {
+    background: C.bg3,
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 10
+  },
+  scriptCard: {
+    background: C.bg3,
+    border: `1px solid ${C.bord}`,
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 10
+  },
+  scriptPre: {
+    background: C.bg,
+    borderRadius: 5,
+    padding: 9,
+    fontSize: 11,
+    fontFamily: "monospace",
+    color: C.gold,
+    whiteSpace: "pre-wrap",
+    maxHeight: 120,
+    overflow: "hidden",
+    wordBreak: "break-all",
+    lineHeight: 1.5
+  },
+  modal: {
+    position: "fixed",
+    inset: 0,
+    background: "rgba(0,0,0,0.85)",
+    zIndex: 500,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 16
+  },
+  modalBox: {
+    background: C.bg2,
+    border: `1px solid ${C.bord}`,
+    borderRadius: 12,
+    width: "min(820px, 96vw)",
+    maxHeight: "88vh",
+    display: "flex",
+    flexDirection: "column"
+  },
+  empty: {
+    textAlign: "center",
+    padding: "32px",
+    color: C.muted,
+    fontSize: 13
+  }
+};
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+export default function ExtractorJuridico({
+  onBack,
+  onSendToAssistente
+}) {
+  const [url, setUrl] = useState("");
+  const [depth, setDepth] = useState("1");
+  const [loading, setLoading] = useState(false);
+  const [loadMsg, setLoadMsg] = useState("Conectando ao proxy…");
+  const [proxyOk, setProxyOk] = useState("");
+  const [error, setError] = useState("");
+  const [extData, setExtData] = useState(null);
+  const [activeTab, setActiveTab] = useState("scripts");
+  const [scriptFilter, setScriptFilter] = useState("all");
+  const [assetFilter, setAssetFilter] = useState({
+    txt: "",
+    type: ""
+  });
+  const [linkFilter, setLinkFilter] = useState({
+    txt: "",
+    ext: ""
+  });
+  const [modal, setModal] = useState(null);
+  const doExtract = async () => {
+    let u = url.trim();
+    if (!u) {
+      setError("Digite uma URL");
+      return;
+    }
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    setError("");
+    setExtData(null);
+    setProxyOk("");
+    setLoading(true);
+    try {
+      const html = await fetchViaProxy(u, setLoadMsg);
+      setProxyOk(`✓ Extração bem-sucedida`);
+      const parsed = parseAll(html, u);
+      let data = {
+        ...parsed,
+        rawHtml: html,
+        rootUrl: u
+      };
+      if (parseInt(depth) >= 2) {
+        const subs = getSameOriginLinks(html, u).slice(0, 5);
+        for (const sub of subs) {
+          try {
+            setLoadMsg(`Subpágina: ${sub.replace(/^https?:\/\//, "").slice(0, 40)}…`);
+            const sh = await fetchViaProxy(sub, () => {});
+            const sr = parseAll(sh, sub);
+            data.scripts.push(...sr.scripts);
+            data.assets.push(...sr.assets.filter(a => !data.assets.some(e => e.url === a.url)));
+            data.links.push(...sr.links.filter(l => !data.links.some(e => e.url === l.url)));
+            data.apis.push(...sr.apis.filter(a => !data.apis.some(e => e.url === a.url)));
+          } catch {}
+        }
+      }
+      setExtData(data);
+      setActiveTab("scripts");
+    } catch (err) {
+      setError(err.message || "Erro ao extrair. Verifique a URL.");
+    } finally {
+      setLoading(false);
+      setLoadMsg("Conectando ao proxy…");
+    }
+  };
+  const getSameOriginLinks = (html, base) => {
+    const seen = new Set();
+    const out = [];
+    const bh = new URL(base).hostname;
+    let m;
+    const p = /href=["']([^"'#?][^"']*)["']/gi;
+    while ((m = p.exec(html)) !== null) {
+      try {
+        const h = m[1].trim();
+        if (!h || h.startsWith("javascript:")) continue;
+        const abs = h.startsWith("http") ? h : new URL(h, base).toString();
+        const u2 = new URL(abs);
+        if (u2.hostname !== bh) continue;
+        const n = u2.origin + u2.pathname;
+        if (!seen.has(n) && n !== base.split("?")[0]) {
+          seen.add(n);
+          out.push(n);
+        }
+      } catch {}
+    }
+    return out.slice(0, 15);
+  };
+  const filteredScripts = () => {
+    if (!extData) return [];
+    const all = extData.scripts;
+    if (scriptFilter === "calc") return all.filter(s => s.hc);
+    if (scriptFilter === "math") return all.filter(s => s.hf);
+    if (scriptFilter === "ajax") return all.filter(s => s.ha);
+    return all;
+  };
+  const filteredAssets = () => {
+    if (!extData) return [];
+    return extData.assets.filter(a => (!assetFilter.type || a.type === assetFilter.type) && (!assetFilter.txt || a.url.toLowerCase().includes(assetFilter.txt) || a.name.toLowerCase().includes(assetFilter.txt)));
+  };
+  const filteredLinks = () => {
+    if (!extData) return [];
+    return extData.links.filter(l => (!linkFilter.ext || linkFilter.ext === "int" && !l.ext || linkFilter.ext === "ext" && l.ext) && (!linkFilter.txt || l.url.toLowerCase().includes(linkFilter.txt) || l.text.toLowerCase().includes(linkFilter.txt)));
+  };
+  const dlScripts = () => {
+    if (!extData) return;
+    const c = extData.scripts.map((s, i) => `/* ═══ SCRIPT #${i + 1} | ${(s.size / 1024).toFixed(1)}KB | Cálculo:${s.hc ? "SIM" : "não"} | Fórmula:${s.hf ? "SIM" : "não"} ═══ */\n\n${s.full}`).join("\n\n\n");
+    dlBlob(c, `scripts-${new URL(extData.rootUrl).hostname}.js`, "text/javascript");
+  };
+  const dlHtml = () => {
+    if (!extData) return;
+    dlBlob(extData.rawHtml, `pagina-${new URL(extData.rootUrl).hostname}.html`, "text/html");
+  };
+  const dlReport = () => {
+    if (!extData) return;
+    const jur = extData.scripts.filter(s => s.hc || s.hf);
+    const txt = [`RELATÓRIO DE EXTRAÇÃO — SK JURÍDICO`, `Data: ${new Date().toLocaleString("pt-BR")}`, `URL: ${extData.rootUrl}`, `Título: ${extData.meta.title}`, ``, `═══ RESUMO ═══`, `Scripts inline: ${extData.scripts.length}`, `Scripts jurídicos: ${jur.length}`, `Arquivos externos: ${extData.assets.length}`, `Links: ${extData.links.length}`, `Rotas de API: ${extData.apis.length}`, `Tecnologias: ${extData.tech.join(", ") || "—"}`, ``, `═══ SCRIPTS JURÍDICOS ═══`, ...jur.map(s => `\n--- Script #${s.i + 1} (${(s.size / 1024).toFixed(1)}KB) ---\n${s.full.slice(0, 3000)}`)].join("\n");
+    dlBlob(txt, `relatorio-${new URL(extData.rootUrl).hostname}.txt`);
+  };
+  const TYPE_ICON = {
+    script: "📜",
+    stylesheet: "🎨",
+    image: "🖼",
+    font: "🔤"
+  };
+  const jurCount = extData ? extData.scripts.filter(s => s.hc || s.hf).length : 0;
+  return /*#__PURE__*/_jsxs("div", {
+    style: S.page,
+    children: [/*#__PURE__*/_jsxs("div", {
+      style: S.header,
+      children: [/*#__PURE__*/_jsxs("div", {
+        style: {
+          display: "flex",
+          alignItems: "center",
+          gap: 10
+        },
+        children: [onBack && /*#__PURE__*/_jsx("button", {
+          onClick: onBack,
+          style: {
+            background: "none",
+            border: "none",
+            color: C.text,
+            cursor: "pointer",
+            fontSize: 20
+          },
+          children: "\u2190"
+        }), /*#__PURE__*/_jsx("span", {
+          style: {
+            fontWeight: 800,
+            fontSize: 15,
+            color: C.gold
+          },
+          children: "\uD83D\uDD0D Extrator Jur\xEDdico"
+        }), /*#__PURE__*/_jsx("span", {
+          style: {
+            fontSize: 11,
+            color: C.muted
+          },
+          children: "SK Jur\xEDdico"
+        })]
+      }), onSendToAssistente && extData && /*#__PURE__*/_jsx("button", {
+        onClick: () => onSendToAssistente(extData.rawHtml.slice(0, 8000)),
+        style: S.btnGreen,
+        children: "\u2696 Enviar \xE0 IA"
+      })]
+    }), /*#__PURE__*/_jsxs("div", {
+      style: {
+        padding: "16px 16px 40px",
+        maxWidth: 960,
+        margin: "0 auto"
+      },
+      children: [/*#__PURE__*/_jsxs("div", {
+        style: S.card,
+        children: [/*#__PURE__*/_jsx("div", {
+          style: S.cardTitle,
+          children: "URL para Extrair"
+        }), /*#__PURE__*/_jsxs("div", {
+          style: {
+            display: "flex",
+            gap: 8,
+            flexWrap: "wrap"
+          },
+          children: [/*#__PURE__*/_jsx("input", {
+            style: S.input,
+            value: url,
+            onChange: e => setUrl(e.target.value),
+            onKeyDown: e => e.key === "Enter" && doExtract(),
+            placeholder: "calculojuridico.com.br ou https://site.com.br"
+          }), /*#__PURE__*/_jsxs("select", {
+            style: S.select,
+            value: depth,
+            onChange: e => setDepth(e.target.value),
+            children: [/*#__PURE__*/_jsx("option", {
+              value: "1",
+              children: "S\xF3 a p\xE1gina inicial"
+            }), /*#__PURE__*/_jsx("option", {
+              value: "2",
+              children: "+ subp\xE1ginas (at\xE9 5 links)"
+            })]
+          }), /*#__PURE__*/_jsx("button", {
+            style: S.btnGold,
+            onClick: doExtract,
+            disabled: loading,
+            children: loading ? "⏳ Extraindo…" : "🔍 Extrair"
+          })]
+        }), /*#__PURE__*/_jsx("div", {
+          style: {
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 6,
+            marginTop: 10
+          },
+          children: SHORTCUTS.map(s => /*#__PURE__*/_jsx("button", {
+            style: S.shortcut,
+            onClick: () => {
+              setUrl(s.url);
+            },
+            children: s.label
+          }, s.url))
+        }), loading && /*#__PURE__*/_jsxs("div", {
+          style: {
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            marginTop: 10
+          },
+          children: [/*#__PURE__*/_jsx("span", {
+            style: {
+              display: "inline-block",
+              width: 16,
+              height: 16,
+              border: `2px solid ${C.bord}`,
+              borderTopColor: C.gold,
+              borderRadius: "50%",
+              animation: "spin 0.7s linear infinite"
+            }
+          }), /*#__PURE__*/_jsx("span", {
+            style: {
+              fontSize: 12,
+              color: C.muted
+            },
+            children: loadMsg
+          })]
+        }), proxyOk && !loading && /*#__PURE__*/_jsx("div", {
+          style: {
+            fontSize: 11,
+            color: C.green,
+            marginTop: 6
+          },
+          children: proxyOk
+        }), error && /*#__PURE__*/_jsxs("div", {
+          style: {
+            marginTop: 8,
+            padding: "10px 14px",
+            borderRadius: 8,
+            background: `${C.red}14`,
+            border: `1px solid ${C.red}44`,
+            color: C.red,
+            fontSize: 12
+          },
+          children: ["\u26A0\uFE0F ", error, /*#__PURE__*/_jsx("br", {}), /*#__PURE__*/_jsx("small", {
+            style: {
+              color: C.muted
+            },
+            children: "Dica: tente sem www, ou use outra URL. Sites com Cloudflare podem bloquear proxies."
+          })]
+        })]
+      }), extData && /*#__PURE__*/_jsxs(_Fragment, {
+        children: [/*#__PURE__*/_jsxs("div", {
+          style: {
+            ...S.card,
+            padding: 12
+          },
+          children: [/*#__PURE__*/_jsx("div", {
+            style: {
+              display: "flex",
+              gap: 3,
+              flexWrap: "wrap",
+              marginBottom: 10
+            },
+            children: [{
+              id: "scripts",
+              label: `⚖️ Scripts ${jurCount > 0 ? `(${jurCount})` : `(${extData.scripts.length})`}`
+            }, {
+              id: "overview",
+              label: "📊 Visão Geral"
+            }, {
+              id: "assets",
+              label: `📁 Arquivos (${extData.assets.length})`
+            }, {
+              id: "links",
+              label: `🔗 Links (${extData.links.length})`
+            }, {
+              id: "apis",
+              label: `🌐 APIs (${extData.apis.length})`
+            }].map(t => /*#__PURE__*/_jsx("button", {
+              onClick: () => setActiveTab(t.id),
+              style: {
+                ...S.tab,
+                ...(activeTab === t.id ? S.tabActive : {})
+              },
+              children: t.label
+            }, t.id))
+          }), /*#__PURE__*/_jsxs("div", {
+            style: {
+              display: "flex",
+              gap: 6,
+              flexWrap: "wrap"
+            },
+            children: [/*#__PURE__*/_jsx("button", {
+              style: {
+                ...S.btnGhost,
+                ...S.btnSm
+              },
+              onClick: dlScripts,
+              children: "\u2B07 Scripts .js"
+            }), /*#__PURE__*/_jsx("button", {
+              style: {
+                ...S.btnGhost,
+                ...S.btnSm
+              },
+              onClick: dlHtml,
+              children: "\u2B07 HTML completo"
+            }), /*#__PURE__*/_jsx("button", {
+              style: {
+                ...S.btnGhost,
+                ...S.btnSm
+              },
+              onClick: dlReport,
+              children: "\u2B07 Relat\xF3rio .txt"
+            }), onSendToAssistente && /*#__PURE__*/_jsx("button", {
+              style: {
+                ...S.btnGreen,
+                ...S.btnSm
+              },
+              onClick: () => onSendToAssistente(extData.rawHtml.slice(0, 8000)),
+              children: "\u2696 Enviar \xE0 IA"
+            })]
+          })]
+        }), activeTab === "scripts" && /*#__PURE__*/_jsxs("div", {
+          style: S.card,
+          children: [/*#__PURE__*/_jsx("div", {
+            style: {
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              marginBottom: 10,
+              flexWrap: "wrap",
+              gap: 8
+            },
+            children: /*#__PURE__*/_jsxs("div", {
+              children: [/*#__PURE__*/_jsx("div", {
+                style: {
+                  fontWeight: 700,
+                  fontSize: 14
+                },
+                children: "Scripts Inline Encontrados"
+              }), /*#__PURE__*/_jsxs("div", {
+                style: {
+                  fontSize: 11,
+                  color: C.muted,
+                  marginTop: 2
+                },
+                children: [extData.scripts.length, " scripts \xB7 ", jurCount, " com l\xF3gica jur\xEDdica \xB7 ", extData.assets.filter(a => a.type === "script").length, " arquivos .js externos"]
+              })]
+            })
+          }), /*#__PURE__*/_jsx("div", {
+            style: {
+              display: "flex",
+              gap: 6,
+              flexWrap: "wrap",
+              marginBottom: 10
+            },
+            children: [{
+              id: "all",
+              label: "Todos"
+            }, {
+              id: "calc",
+              label: "⚖️ Cálculo"
+            }, {
+              id: "math",
+              label: "📐 Fórmula"
+            }, {
+              id: "ajax",
+              label: "🌐 AJAX"
+            }].map(f => /*#__PURE__*/_jsx("button", {
+              onClick: () => setScriptFilter(f.id),
+              style: {
+                ...S.btnGhost,
+                ...S.btnSm,
+                ...(scriptFilter === f.id ? {
+                  borderColor: C.gold,
+                  color: C.gold
+                } : {})
+              },
+              children: f.label
+            }, f.id))
+          }), /*#__PURE__*/_jsxs("div", {
+            children: [filteredScripts().length === 0 ? /*#__PURE__*/_jsx("div", {
+              style: S.empty,
+              children: "Nenhum script com esse filtro"
+            }) : filteredScripts().map(s => /*#__PURE__*/_jsxs("div", {
+              style: S.scriptCard,
+              children: [/*#__PURE__*/_jsxs("div", {
+                style: {
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginBottom: 8,
+                  flexWrap: "wrap",
+                  gap: 6
+                },
+                children: [/*#__PURE__*/_jsxs("div", {
+                  style: {
+                    display: "flex",
+                    gap: 4,
+                    flexWrap: "wrap"
+                  },
+                  children: [/*#__PURE__*/_jsxs("span", {
+                    style: {
+                      ...S.badge,
+                      background: C.bg4,
+                      color: C.muted
+                    },
+                    children: ["#", s.i + 1]
+                  }), s.hc && /*#__PURE__*/_jsx("span", {
+                    style: {
+                      ...S.badge,
+                      background: `${C.gold}22`,
+                      color: C.gold
+                    },
+                    children: "\u2696\uFE0F C\xE1lculo"
+                  }), s.hf && /*#__PURE__*/_jsx("span", {
+                    style: {
+                      ...S.badge,
+                      background: "#bc8cff22",
+                      color: "#bc8cff"
+                    },
+                    children: "\uD83D\uDCD0 F\xF3rmula"
+                  }), s.ha && /*#__PURE__*/_jsx("span", {
+                    style: {
+                      ...S.badge,
+                      background: `${C.green}22`,
+                      color: C.green
+                    },
+                    children: "\uD83C\uDF10 AJAX"
+                  }), /*#__PURE__*/_jsxs("span", {
+                    style: {
+                      ...S.badge,
+                      background: C.bg4,
+                      color: C.muted
+                    },
+                    children: [(s.size / 1024).toFixed(1), " KB"]
+                  })]
+                }), /*#__PURE__*/_jsxs("div", {
+                  style: {
+                    display: "flex",
+                    gap: 5
+                  },
+                  children: [/*#__PURE__*/_jsx("button", {
+                    style: {
+                      ...S.btnGhost,
+                      ...S.btnSm
+                    },
+                    onClick: () => navigator.clipboard.writeText(s.full),
+                    children: "\uD83D\uDCCB"
+                  }), /*#__PURE__*/_jsx("button", {
+                    style: {
+                      ...S.btnGhost,
+                      ...S.btnSm
+                    },
+                    onClick: () => setModal({
+                      title: `Script #${s.i + 1}`,
+                      content: s.full
+                    }),
+                    children: "\uD83D\uDC41 Ver"
+                  })]
+                })]
+              }), /*#__PURE__*/_jsxs("div", {
+                style: S.scriptPre,
+                children: [s.pre, s.full.length > 500 ? `\n…[mais ${s.size - 500} chars]` : ""]
+              })]
+            }, s.i)), extData.assets.filter(a => a.type === "script").length > 0 && /*#__PURE__*/_jsxs("div", {
+              style: {
+                marginTop: 14
+              },
+              children: [/*#__PURE__*/_jsxs("div", {
+                style: {
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: C.muted,
+                  textTransform: "uppercase",
+                  marginBottom: 8
+                },
+                children: ["Arquivos .js externos (", extData.assets.filter(a => a.type === "script").length, ")"]
+              }), /*#__PURE__*/_jsx("div", {
+                style: S.listBox,
+                children: extData.assets.filter(a => a.type === "script").map(a => /*#__PURE__*/_jsxs("div", {
+                  style: S.listRow,
+                  children: [/*#__PURE__*/_jsx("span", {
+                    style: {
+                      ...S.badge,
+                      background: `${C.gold}22`,
+                      color: C.gold
+                    },
+                    children: "JS"
+                  }), /*#__PURE__*/_jsx("span", {
+                    style: {
+                      flex: 1,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      fontFamily: "monospace",
+                      color: C.muted
+                    },
+                    children: a.name || a.url
+                  }), /*#__PURE__*/_jsx("a", {
+                    href: a.url,
+                    target: "_blank",
+                    rel: "noreferrer",
+                    children: /*#__PURE__*/_jsx("button", {
+                      style: {
+                        ...S.btnGhost,
+                        ...S.btnSm
+                      },
+                      children: "\uD83D\uDD17"
+                    })
+                  })]
+                }, a.url))
+              })]
+            })]
+          })]
+        }), activeTab === "overview" && /*#__PURE__*/_jsxs("div", {
+          style: S.card,
+          children: [/*#__PURE__*/_jsx("div", {
+            style: {
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))",
+              gap: 8,
+              marginBottom: 14
+            },
+            children: [{
+              n: extData.scripts.length,
+              l: "Scripts",
+              c: C.gold
+            }, {
+              n: jurCount,
+              l: "⚖️ Jurídico",
+              c: C.gold
+            }, {
+              n: extData.assets.length,
+              l: "Arquivos",
+              c: C.gold
+            }, {
+              n: extData.apis.length,
+              l: "Rotas API",
+              c: "#bc8cff"
+            }, {
+              n: extData.tech.length,
+              l: "Tecnologias",
+              c: C.green
+            }, {
+              n: extData.links.filter(l => l.ext).length,
+              l: "Links ext.",
+              c: C.muted
+            }].map(s => /*#__PURE__*/_jsxs("div", {
+              style: {
+                background: C.bg3,
+                border: `1px solid ${C.bord}`,
+                borderRadius: 8,
+                padding: 10,
+                textAlign: "center"
+              },
+              children: [/*#__PURE__*/_jsx("div", {
+                style: {
+                  fontSize: 26,
+                  fontWeight: 800,
+                  fontFamily: "monospace",
+                  color: s.c
+                },
+                children: s.n
+              }), /*#__PURE__*/_jsx("div", {
+                style: {
+                  fontSize: 10,
+                  color: C.muted,
+                  marginTop: 2
+                },
+                children: s.l
+              })]
+            }, s.l))
+          }), /*#__PURE__*/_jsx("div", {
+            style: S.metaBox,
+            children: [{
+              k: "Site",
+              v: extData.meta.url
+            }, {
+              k: "Título",
+              v: extData.meta.title || "—"
+            }, {
+              k: "Idioma",
+              v: extData.meta.lang || "—"
+            }, {
+              k: "Descrição",
+              v: (extData.meta.desc || "—").slice(0, 200)
+            }, ...(extData.meta.gen ? [{
+              k: "Gerador",
+              v: extData.meta.gen
+            }] : [])].map(r => /*#__PURE__*/_jsxs("div", {
+              style: {
+                display: "flex",
+                gap: 8,
+                marginBottom: 5,
+                fontSize: 12
+              },
+              children: [/*#__PURE__*/_jsx("span", {
+                style: {
+                  color: C.muted,
+                  width: 70,
+                  flexShrink: 0,
+                  fontWeight: 600
+                },
+                children: r.k
+              }), /*#__PURE__*/_jsx("span", {
+                style: {
+                  flex: 1,
+                  wordBreak: "break-word"
+                },
+                children: r.v
+              })]
+            }, r.k))
+          }), extData.tech.length > 0 && /*#__PURE__*/_jsxs("div", {
+            children: [/*#__PURE__*/_jsx("div", {
+              style: {
+                fontSize: 11,
+                color: C.muted,
+                marginBottom: 6
+              },
+              children: "Tecnologias detectadas:"
+            }), /*#__PURE__*/_jsx("div", {
+              style: {
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 4
+              },
+              children: extData.tech.map(t => /*#__PURE__*/_jsx("span", {
+                style: {
+                  ...S.badge,
+                  background: "#bc8cff22",
+                  color: "#bc8cff"
+                },
+                children: t
+              }, t))
+            })]
+          })]
+        }), activeTab === "assets" && /*#__PURE__*/_jsxs("div", {
+          style: S.card,
+          children: [/*#__PURE__*/_jsxs("div", {
+            style: {
+              display: "flex",
+              gap: 8,
+              marginBottom: 10,
+              flexWrap: "wrap"
+            },
+            children: [/*#__PURE__*/_jsx("input", {
+              style: {
+                ...S.input,
+                maxWidth: 220,
+                fontSize: 12,
+                padding: "5px 9px"
+              },
+              placeholder: "Filtrar por nome\u2026",
+              value: assetFilter.txt,
+              onChange: e => setAssetFilter(p => ({
+                ...p,
+                txt: e.target.value.toLowerCase()
+              }))
+            }), /*#__PURE__*/_jsxs("select", {
+              style: {
+                ...S.select,
+                fontSize: 12,
+                padding: "5px 9px"
+              },
+              value: assetFilter.type,
+              onChange: e => setAssetFilter(p => ({
+                ...p,
+                type: e.target.value
+              })),
+              children: [/*#__PURE__*/_jsx("option", {
+                value: "",
+                children: "Todos os tipos"
+              }), /*#__PURE__*/_jsx("option", {
+                value: "script",
+                children: "Scripts JS"
+              }), /*#__PURE__*/_jsx("option", {
+                value: "stylesheet",
+                children: "CSS"
+              }), /*#__PURE__*/_jsx("option", {
+                value: "image",
+                children: "Imagens"
+              }), /*#__PURE__*/_jsx("option", {
+                value: "font",
+                children: "Fontes"
+              })]
+            })]
+          }), /*#__PURE__*/_jsx("div", {
+            style: S.listBox,
+            children: filteredAssets().length === 0 ? /*#__PURE__*/_jsx("div", {
+              style: S.empty,
+              children: "Nenhum arquivo"
+            }) : filteredAssets().map(a => /*#__PURE__*/_jsxs("div", {
+              style: S.listRow,
+              children: [/*#__PURE__*/_jsxs("span", {
+                style: {
+                  ...S.badge,
+                  background: `${C.gold}22`,
+                  color: C.gold,
+                  minWidth: 70,
+                  justifyContent: "center"
+                },
+                children: [TYPE_ICON[a.type] || "", " ", a.type]
+              }), /*#__PURE__*/_jsx("span", {
+                style: {
+                  flex: 1,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  fontFamily: "monospace",
+                  color: C.muted
+                },
+                children: a.name || a.url
+              }), /*#__PURE__*/_jsx("a", {
+                href: a.url,
+                target: "_blank",
+                rel: "noreferrer",
+                children: /*#__PURE__*/_jsx("button", {
+                  style: {
+                    ...S.btnGhost,
+                    ...S.btnSm
+                  },
+                  children: "\uD83D\uDD17"
+                })
+              })]
+            }, a.url))
+          })]
+        }), activeTab === "links" && /*#__PURE__*/_jsxs("div", {
+          style: S.card,
+          children: [/*#__PURE__*/_jsxs("div", {
+            style: {
+              display: "flex",
+              gap: 8,
+              marginBottom: 10,
+              flexWrap: "wrap"
+            },
+            children: [/*#__PURE__*/_jsx("input", {
+              style: {
+                ...S.input,
+                maxWidth: 220,
+                fontSize: 12,
+                padding: "5px 9px"
+              },
+              placeholder: "Filtrar links\u2026",
+              value: linkFilter.txt,
+              onChange: e => setLinkFilter(p => ({
+                ...p,
+                txt: e.target.value.toLowerCase()
+              }))
+            }), /*#__PURE__*/_jsxs("select", {
+              style: {
+                ...S.select,
+                fontSize: 12,
+                padding: "5px 9px"
+              },
+              value: linkFilter.ext,
+              onChange: e => setLinkFilter(p => ({
+                ...p,
+                ext: e.target.value
+              })),
+              children: [/*#__PURE__*/_jsx("option", {
+                value: "",
+                children: "Todos"
+              }), /*#__PURE__*/_jsx("option", {
+                value: "int",
+                children: "Internos"
+              }), /*#__PURE__*/_jsx("option", {
+                value: "ext",
+                children: "Externos"
+              })]
+            })]
+          }), /*#__PURE__*/_jsx("div", {
+            style: S.listBox,
+            children: filteredLinks().length === 0 ? /*#__PURE__*/_jsx("div", {
+              style: S.empty,
+              children: "Nenhum link"
+            }) : filteredLinks().map((l, i) => /*#__PURE__*/_jsxs("div", {
+              style: {
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "8px 12px",
+                borderBottom: `1px solid ${C.bord}66`,
+                gap: 8,
+                fontSize: 12
+              },
+              children: [/*#__PURE__*/_jsxs("div", {
+                style: {
+                  flex: 1,
+                  overflow: "hidden"
+                },
+                children: [/*#__PURE__*/_jsx("div", {
+                  style: {
+                    fontWeight: 500,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap"
+                  },
+                  children: l.text
+                }), /*#__PURE__*/_jsx("a", {
+                  href: l.url,
+                  target: "_blank",
+                  rel: "noreferrer",
+                  style: {
+                    fontSize: 10,
+                    fontFamily: "monospace",
+                    color: C.muted,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    display: "block",
+                    textDecoration: "none"
+                  },
+                  children: l.url
+                })]
+              }), /*#__PURE__*/_jsx("span", {
+                style: {
+                  ...S.badge,
+                  ...(l.ext ? {
+                    background: `${C.gold}22`,
+                    color: C.gold
+                  } : {
+                    background: `${C.green}22`,
+                    color: C.green
+                  })
+                },
+                children: l.ext ? "Externo" : "Interno"
+              })]
+            }, i))
+          })]
+        }), activeTab === "apis" && /*#__PURE__*/_jsxs("div", {
+          style: S.card,
+          children: [/*#__PURE__*/_jsx("div", {
+            style: {
+              marginBottom: 8,
+              fontSize: 12,
+              color: C.muted
+            },
+            children: "Rotas de API / formul\xE1rios detectados na p\xE1gina"
+          }), /*#__PURE__*/_jsx("div", {
+            style: S.listBox,
+            children: extData.apis.length === 0 ? /*#__PURE__*/_jsx("div", {
+              style: S.empty,
+              children: "Nenhuma rota de API detectada"
+            }) : extData.apis.map((a, i) => /*#__PURE__*/_jsxs("div", {
+              style: S.listRow,
+              children: [/*#__PURE__*/_jsx("span", {
+                style: {
+                  ...S.badge,
+                  background: "#bc8cff22",
+                  color: "#bc8cff"
+                },
+                children: "API"
+              }), /*#__PURE__*/_jsx("span", {
+                style: {
+                  flex: 1,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                  fontFamily: "monospace",
+                  color: "#bc8cff"
+                },
+                children: a.path
+              }), /*#__PURE__*/_jsx("a", {
+                href: a.url,
+                target: "_blank",
+                rel: "noreferrer",
+                children: /*#__PURE__*/_jsx("button", {
+                  style: {
+                    ...S.btnGhost,
+                    ...S.btnSm
+                  },
+                  children: "\uD83D\uDD17"
+                })
+              })]
+            }, i))
+          })]
+        })]
+      })]
+    }), modal && /*#__PURE__*/_jsx("div", {
+      style: S.modal,
+      onClick: () => setModal(null),
+      children: /*#__PURE__*/_jsxs("div", {
+        style: S.modalBox,
+        onClick: e => e.stopPropagation(),
+        children: [/*#__PURE__*/_jsxs("div", {
+          style: {
+            padding: "10px 14px",
+            borderBottom: `1px solid ${C.bord}`,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center"
+          },
+          children: [/*#__PURE__*/_jsx("span", {
+            style: {
+              fontSize: 12,
+              fontWeight: 600,
+              color: C.muted
+            },
+            children: modal.title
+          }), /*#__PURE__*/_jsxs("div", {
+            style: {
+              display: "flex",
+              gap: 6
+            },
+            children: [/*#__PURE__*/_jsx("button", {
+              style: {
+                ...S.btnGhost,
+                ...S.btnSm
+              },
+              onClick: () => navigator.clipboard.writeText(modal.content),
+              children: "\uD83D\uDCCB Copiar"
+            }), /*#__PURE__*/_jsx("button", {
+              style: {
+                ...S.btnGhost,
+                ...S.btnSm
+              },
+              onClick: () => setModal(null),
+              children: "\u2715 Fechar"
+            })]
+          })]
+        }), /*#__PURE__*/_jsx("div", {
+          style: {
+            flex: 1,
+            overflowY: "auto",
+            padding: 14
+          },
+          children: /*#__PURE__*/_jsx("pre", {
+            style: {
+              fontSize: 11,
+              fontFamily: "monospace",
+              color: C.gold,
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-all",
+              lineHeight: 1.6,
+              margin: 0
+            },
+            children: modal.content
+          })
+        })]
+      })
+    }), /*#__PURE__*/_jsx("style", {
+      children: `@keyframes spin { to { transform: rotate(360deg); } }`
+    })]
+  });
+}</script>
+<script type="module">const L=["ExtractorJuridico.tsx"],U={};for(const p of L){let t=document.querySelector('script[data-p="'+CSS.escape(p)+'"]').textContent;t=t.replace(/(["'])sk-mod:([^"']+)\1/g,(a,q,d)=>q+(U[d]||"data:text/javascript,")+q);U[p]=URL.createObjectURL(new Blob([t],{type:"text/javascript"}))}const B="import * as M from \"sk-mod:ExtractorJuridico.tsx\";import { createRoot } from \"react-dom/client\";import { jsx } from \"react/jsx-runtime\";const C = M.default || Object.values(M).find((v) => typeof v === \"function\");if (!C) throw new Error(\"Este arquivo não exporta nenhuma tela (componente).\");createRoot(document.getElementById(\"root\")).render(jsx(C, {}));".replace(/(["'])sk-mod:([^"']+)\1/g,(a,q,d)=>q+U[d]+q);import(URL.createObjectURL(new Blob([B],{type:"text/javascript"}))).catch(e=>window.__aviso("❌ "+e.message));</script>
+</body>
+</html>

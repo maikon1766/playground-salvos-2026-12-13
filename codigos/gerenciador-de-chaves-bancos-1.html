@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Chaves/Bancos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"],
+        textarea,
+        select {
+            width: calc(100% - 20px);
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 10px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button.danger {
+            background-color: #e74c3c;
+        }
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            background-color: #fdfdfd;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #34495e;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        #exportOutput {
+            background-color: #ecf0f1;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap; /* Para quebras de linha */
+            word-wrap: break-word; /* Para quebras de palavra */
+        }
+        .button-group {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        #savedBanksList {
+            min-height: 100px;
+            height: auto; /* Ajusta a altura automaticamente */
+            max-height: 200px; /* Limita a altura máxima */
+            overflow-y: auto; /* Adiciona scroll se a lista for muito grande */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gerenciador de Chaves/Bancos</h1>
+
+        <div class="section">
+            <h2>Criar/Editar Banco</h2>
+            <label for="bankNameInput">Nome do Banco/Chave:</label>
+            <input type="text" id="bankNameInput" placeholder="Ex: Chave API Gemini, Configurações do Servidor">
+
+            <label for="bankContentInput">Conteúdo:</label>
+            <textarea id="bankContentInput" placeholder="Cole ou digite o conteúdo do seu banco de dados aqui..."></textarea>
+
+            <div class="button-group">
+                <button id="saveBankBtn">Salvar Banco</button>
+                <button id="newBankBtn">Novo Banco</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Bancos Salvos</h2>
+            <label for="savedBanksList">Selecione um banco:</label>
+            <select id="savedBanksList" size="5">
+                <!-- Os bancos salvos serão carregados aqui -->
+            </select>
+            <div class="button-group">
+                <button id="loadBankBtn">Carregar Banco</button>
+                <button id="deleteBankBtn" class="danger">Excluir Banco</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Exportar Dados</h2>
+            <label>Formato de Exportação:</label>
+            <div class="button-group">
+                <button id="exportMarkdownBtn">Exportar Markdown</button>
+                <button id="exportJsonBtn">Exportar JSON</button>
+                <button id="exportHtmlBtn">Exportar HTML</button>
+            </div>
+            <textarea id="exportOutput" readonly placeholder="O conteúdo exportado aparecerá aqui..."></textarea>
+            <div class="button-group">
+                <button id="downloadExportBtn">Baixar Exportação</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bankNameInput = document.getElementById('bankNameInput');
+        const bankContentInput = document.getElementById('bankContentInput');
+        const saveBankBtn = document.getElementById('saveBankBtn');
+        const newBankBtn = document.getElementById('newBankBtn');
+        const savedBanksList = document.getElementById('savedBanksList');
+        const loadBankBtn = document.getElementById('loadBankBtn');
+        const deleteBankBtn = document.getElementById('deleteBankBtn');
+        const exportMarkdownBtn = document.getElementById('exportMarkdownBtn');
+        const exportJsonBtn = document.getElementById('exportJsonBtn');
+        const exportHtmlBtn = document.getElementById('exportHtmlBtn');
+        const exportOutput = document.getElementById('exportOutput');
+        const downloadExportBtn = document.getElementById('downloadExportBtn');
+
+        const STORAGE_PREFIX = 'sk_bank_'; // Prefixo para evitar conflito com outras coisas no localStorage
+
+        // Função para carregar a lista de bancos salvos
+        function loadSavedBanksList() {
+            savedBanksList.innerHTML = ''; // Limpa a lista atual
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(STORAGE_PREFIX)) {
+                    const bankName = key.substring(STORAGE_PREFIX.length);
+                    const option = document.createElement('option');
+                    option.value = bankName;
+                    option.textContent = bankName;
+                    savedBanksList.appendChild(option);
+                }
+            }
+        }
+
+        // Evento ao carregar a página
+        document.addEventListener('DOMContentLoaded', loadSavedBanksList);
+
+        // Salvar um banco
+        saveBankBtn.addEventListener('click', () => {
+            const name = bankNameInput.value.trim();
+            const content = bankContentInput.value;
+
+            if (name) {
+                localStorage.setItem(STORAGE_PREFIX + name, content);
+                alert(`Banco "${name}" salvo com sucesso!`);
+                loadSavedBanksList(); // Atualiza a lista
+                bankNameInput.value = name; // Mantém o nome no input
+            } else {
+                alert('Por favor, digite um nome para o banco/chave.');
+            }
+        });
+
+        // Novo Banco (limpa os campos)
+        newBankBtn.addEventListener('click', () => {
+            bankNameInput.value = '';
+            bankContentInput.value = '';
+            bankNameInput.focus();
+            savedBanksList.value = ''; // Deseleciona qualquer item na lista
+        });
+
+        // Carregar um banco selecionado
+        loadBankBtn.addEventListener('click', () => {
+            const selectedBankName = savedBanksList.value;
+            if (selectedBankName) {
+                const content = localStorage.getItem(STORAGE_PREFIX + selectedBankName);
+                bankNameInput.value = selectedBankName;
+                bankContentInput.value = content;
+            } else {
+                alert('Selecione um banco na lista para carregar.');
+            }
+        });
+
+        // Excluir um banco selecionado
+        deleteBankBtn.addEventListener('click', () => {
+            const selectedBankName = savedBanksList.value;
+            if (selectedBankName && confirm(`Tem certeza que deseja excluir o banco "${selectedBankName}"?`)) {
+                localStorage.removeItem(STORAGE_PREFIX + selectedBankName);
+                alert(`Banco "${selectedBankName}" excluído.`);
+                loadSavedBanksList();
+                newBankBtn.click(); // Limpa os campos após exclusão
+            } else if (!selectedBankName) {
+                alert('Selecione um banco na lista para excluir.');
+            }
+        });
+
+        // Exportar como Markdown
+        exportMarkdownBtn.addEventListener('click', () => {
+            let markdown = '';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(STORAGE_PREFIX)) {
+                    const bankName = key.substring(STORAGE_PREFIX.length);
+                    const content = localStorage.getItem(key);
+                    markdown += `## ${bankName}\n\n\`\`\`\n${content}\n\`\`\`\n\n---\n\n`;
+                }
+            }
+            exportOutput.value = markdown || 'Nenhum banco para exportar.';
+        });
+
+        // Exportar como JSON
+        exportJsonBtn.addEventListener('click', () => {
+            const data = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(STORAGE_PREFIX)) {
+                    const bankName = key.substring(STORAGE_PREFIX.length);
+                    const content = localStorage.getItem(key);
+                    data.push({ name: bankName, content: content });
+                }
+            }
+            exportOutput.value = data.length ? JSON.stringify(data, null, 2) : '[]';
+            }
+            exportOutput.value = data.length ? JSON.stringify(data, null, 2) : '[]';
+        });
+
+        // Exportar como HTML
+        exportHtmlBtn.addEventListener('click', () => {
+            let html = `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exportação de Bancos/Chaves</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f8f8f8; color: #333; }
+        .bank-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .bank-item h2 { color: #0056b3; margin-top: 0; }
+        .bank-item pre {
+            background-color: #eee;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <h1>Bancos/Chaves Exportados</h1>
+`;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(STORAGE_PREFIX)) {
+                    const bankName = key.substring(STORAGE_PREFIX.length);
+                    const content = localStorage.getItem(key);
+                    html += `
+    <div class="bank-item">
+        <h2>${bankName}</h2>
+        <pre>${escapeHtml(content)}</pre>
+    </div>
+`;
+                }
+            }
+            html += `
+</body>
+</html>`;
+            exportOutput.value = html;
+        });
+
+        // Função auxiliar para escapar HTML (evitar problemas de segurança e formatação)
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        // Baixar a exportação
+        downloadExportBtn.addEventListener('click', () => {
+            const content = exportOutput.value;
+            if (!content || content.trim() === 'Nenhum banco para exportar.' || content.trim() === '[]') {
+                alert('Não há conteúdo para baixar. Exporte algo primeiro.');
+                return;
+            }
+
+            const format = getExportFormat(); // Descobre qual formato foi exportado
+            let filename = `exportacao_bancos_${new Date().toISOString().slice(0, 10)}`;
+            let mimeType = 'text/plain';
+
+            if (format === 'markdown') {
+                filename += '.md';
+                mimeType = 'text/markdown';
+            } else if (format === 'json') {
+                filename += '.json';
+                mimeType = 'application/json';
+            } else if (format === 'html') {
+                filename += '.html';
+                mimeType = 'text/html';
+            } else { // Caso não consiga identificar, usa .txt
+                filename += '.txt';
+            }
+
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url); // Libera a URL do objeto
+        });
+
+        // Função para identificar o formato da exportação atual
+        function getExportFormat() {
+            const output = exportOutput.value.trim();
+            if (output.startsWith('<!DOCTYPE html>') || output.startsWith('<html')) {
+                return 'html';
+            }
+            if (output.startsWith('[') || output.startsWith('{')) {
+                try {
+                    JSON.parse(output);
+                    return 'json';
+                } catch (e) {
+                    // Não é JSON válido
+                }
+            }
+            // Se não for HTML nem JSON, assume Markdown ou texto simples
+            return 'markdown';
+        }
+
+    </script>
+</body>
+</html>

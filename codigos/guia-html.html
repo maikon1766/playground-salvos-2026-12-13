@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>guia.tsx (versão HTML)</title>
+<script>(function(){var faixa=null;function aviso(t,cor){if(!faixa){faixa=document.createElement("div");faixa.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483647;max-height:40vh;overflow:auto;background:#7f1d1d;color:#fff;font:13px/1.4 system-ui;padding:6px 10px;white-space:pre-wrap";faixa.onclick=function(){faixa.style.display=faixa.style.maxHeight==="22px"?"":"";faixa.style.maxHeight=faixa.style.maxHeight==="22px"?"40vh":"22px"};document.documentElement.appendChild(faixa)}var d=document.createElement("div");if(cor)d.style.color=cor;d.textContent=t;faixa.appendChild(d)}window.__ENV__={MODE:"production",DEV:false,PROD:true,BASE_URL:"/",SSR:false};addEventListener("error",function(e){aviso("❌ "+(e.message||"erro"))});addEventListener("unhandledrejection",function(e){aviso("❌ "+(e.reason&&e.reason.message||e.reason))});var f0=window.fetch;window.fetch=function(u,o){var s=String(u&&u.url||u);if(/^\/(api|auth|socket)/.test(s)||/^\/[^/]/.test(s)&&!/\.(js|css|png|svg|json|ico|webmanifest)$/i.test(s)){aviso("🔌 sem servidor: "+((o&&o.method)||"GET")+" "+s,"#fde68a");return Promise.resolve(new Response(JSON.stringify({erro:"sem servidor (versão HTML)"}),{status:503,headers:{"Content-Type":"application/json"}}))}return f0.apply(this,arguments)};try{if(location.protocol!=="file:"&&location.protocol!=="blob:")history.replaceState(null,"",location.pathname.replace(/[^/]*$/,"")||"/")}catch(e){}window.__aviso=aviso})();</script>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>tailwind.config={darkMode:"class",theme:{extend:{colors:{border:"hsl(var(--border))",input:"hsl(var(--input))",ring:"hsl(var(--ring))",background:"hsl(var(--background))",foreground:"hsl(var(--foreground))",primary:{DEFAULT:"hsl(var(--primary))",foreground:"hsl(var(--primary-foreground))"},secondary:{DEFAULT:"hsl(var(--secondary))",foreground:"hsl(var(--secondary-foreground))"},destructive:{DEFAULT:"hsl(var(--destructive))",foreground:"hsl(var(--destructive-foreground))"},muted:{DEFAULT:"hsl(var(--muted))",foreground:"hsl(var(--muted-foreground))"},accent:{DEFAULT:"hsl(var(--accent))",foreground:"hsl(var(--accent-foreground))"},popover:{DEFAULT:"hsl(var(--popover))",foreground:"hsl(var(--popover-foreground))"},card:{DEFAULT:"hsl(var(--card))",foreground:"hsl(var(--card-foreground))"}},borderRadius:{lg:"var(--radius)",md:"calc(var(--radius) - 2px)",sm:"calc(var(--radius) - 4px)"}}}};</script>
+<style>:root{--background:0 0% 100%;--foreground:222 47% 11%;--card:0 0% 100%;--card-foreground:222 47% 11%;--popover:0 0% 100%;--popover-foreground:222 47% 11%;--primary:221 83% 53%;--primary-foreground:210 40% 98%;--secondary:210 40% 96%;--secondary-foreground:222 47% 11%;--muted:210 40% 96%;--muted-foreground:215 16% 47%;--accent:210 40% 96%;--accent-foreground:222 47% 11%;--destructive:0 72% 51%;--destructive-foreground:210 40% 98%;--border:214 32% 91%;--input:214 32% 91%;--ring:221 83% 53%;--radius:0.5rem}html,body{overscroll-behavior:none}</style>
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@18.3.1","react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime","react-dom":"https://esm.sh/react-dom@18.3.1?external=react","react-dom/client":"https://esm.sh/react-dom@18.3.1/client?external=react"}}</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/plain" data-p="guia.tsx">import { useState } from "react";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+const V = "#8B5CF6";
+const tabCls = active => `px-3 py-1.5 text-xs font-bold rounded-full transition-all whitespace-nowrap ${active ? "text-white" : "text-slate-400 hover:text-slate-200"}`;
+function Card({
+  title,
+  children
+}) {
+  return /*#__PURE__*/_jsxs("div", {
+    className: "bg-card border border-slate-700 rounded-2xl p-4 space-y-2",
+    children: [/*#__PURE__*/_jsx("p", {
+      className: "text-sm font-bold text-slate-200",
+      children: title
+    }), children]
+  });
+}
+function Badge({
+  color,
+  children
+}) {
+  return /*#__PURE__*/_jsx("span", {
+    className: "inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold mr-1",
+    style: {
+      background: color + "22",
+      color
+    },
+    children: children
+  });
+}
+export default function GuiaPage() {
+  const [tab, setTab] = useState("servidores");
+  return /*#__PURE__*/_jsxs("div", {
+    className: "flex flex-col min-h-screen bg-background text-foreground",
+    style: {
+      fontFamily: "Inter, system-ui, sans-serif"
+    },
+    children: [/*#__PURE__*/_jsxs("div", {
+      className: "px-4 py-3 border-b bg-card/90 backdrop-blur",
+      children: [/*#__PURE__*/_jsx("p", {
+        className: "font-bold text-base",
+        style: {
+          color: V
+        },
+        children: "\uD83D\uDCD6 Manual SK Jur\xEDdico"
+      }), /*#__PURE__*/_jsx("p", {
+        className: "text-xs text-muted-foreground",
+        children: "Servidores \xB7 APK \xB7 Proxies \xB7 Guia completo"
+      })]
+    }), /*#__PURE__*/_jsx("div", {
+      className: "flex gap-1 px-3 py-2 border-b bg-card/60 overflow-x-auto",
+      children: [["servidores", "🌐 Servidores"], ["apk", "📱 Recriar APK"], ["proxies", "🔌 Proxies/APIs"], ["resumo", "⚡ Resumo Rápido"]].map(([t, label]) => /*#__PURE__*/_jsx("button", {
+        className: tabCls(tab === t),
+        style: tab === t ? {
+          background: V
+        } : {},
+        onClick: () => setTab(t),
+        children: label
+      }, t))
+    }), /*#__PURE__*/_jsxs("div", {
+      className: "flex-1 overflow-y-auto px-4 py-4 space-y-4 max-w-2xl mx-auto w-full",
+      children: [tab === "servidores" && /*#__PURE__*/_jsxs(_Fragment, {
+        children: [/*#__PURE__*/_jsxs("div", {
+          className: "bg-violet-900/20 border border-violet-700/40 rounded-2xl p-4",
+          children: [/*#__PURE__*/_jsx("p", {
+            className: "text-xs text-violet-300 font-semibold mb-1",
+            children: "O que \xE9 um servidor?"
+          }), /*#__PURE__*/_jsx("p", {
+            className: "text-sm text-slate-300 leading-relaxed",
+            children: "Um servidor \xE9 um computador que fica ligado 24h e entrega seu app/site para qualquer pessoa que acessar o link. Voc\xEA n\xE3o precisa deixar seu celular ligado \u2014 o servidor faz isso por voc\xEA."
+          })]
+        }), /*#__PURE__*/_jsxs(Card, {
+          title: "\uD83D\uDFE2 Netlify \u2014 Recomendado para iniciante",
+          children: [/*#__PURE__*/_jsx(Badge, {
+            color: "#00C7B7",
+            children: "GRATUITO"
+          }), /*#__PURE__*/_jsx(Badge, {
+            color: "#22c55e",
+            children: "SEM CART\xC3O"
+          }), /*#__PURE__*/_jsx(Badge, {
+            color: "#3b82f6",
+            children: "ARRASTAR E SOLTAR"
+          }), /*#__PURE__*/_jsxs("div", {
+            className: "text-xs text-slate-300 space-y-1 mt-2",
+            children: [/*#__PURE__*/_jsxs("p", {
+              children: ["\u2705 ", /*#__PURE__*/_jsx("strong", {
+                children: "Como funciona:"
+              }), " voc\xEA sobe a pasta ", /*#__PURE__*/_jsx("code", {
+                className: "bg-slate-800 px-1 rounded",
+                children: "dist/"
+              }), " e em 30 segundos tem um link p\xFAblico"]
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["\u2705 ", /*#__PURE__*/_jsx("strong", {
+                children: "Link:"
+              }), " ", /*#__PURE__*/_jsx("code", {
+                className: "bg-slate-800 px-1 rounded",
+                children: "seu-app.netlify.app"
+              })]
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["\u2705 ", /*#__PURE__*/_jsx("strong", {
+                children: "Limite gr\xE1tis:"
+              }), " 100GB/m\xEAs de tr\xE1fego, 300 minutos de build"]
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["\u2705 ", /*#__PURE__*/_jsx("strong", {
+                children: "HTTPS autom\xE1tico"
+              }), " \u2014 obrigat\xF3rio para PWA funcionar"]
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["\u2705 ", /*#__PURE__*/_jsx("strong", {
+                children: "Formul\xE1rios, fun\xE7\xF5es serverless"
+              }), " no plano gratuito"]
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["\u26A0\uFE0F ", /*#__PURE__*/_jsx("strong", {
+                children: "N\xE3o tem banco de dados"
+              }), " \u2014 para isso use Supabase ou Firebase"]
+            })]
+          }), /*#__PURE__*/_jsxs("div", {
+            className: "mt-2 bg-slate-800/60 rounded-xl p-3",
+            children: [/*#__PURE__*/_jsx("p", {
+              className: "text-[10px] text-slate-400 mb-1",
+              children: "PASSO A PASSO:"
+            }), ["1. Acesse netlify.com → crie conta grátis (Google funciona)", "2. Clique em 'Add new site' → 'Deploy manually'", "3. Arraste a pasta dist/ do seu projeto para a área indicada", "4. Aguarde 30s → link público gerado automaticamente", "5. Use esse link no APK Builder para gerar o APK"].map((s, i) => /*#__PURE__*/_jsx("p", {
+              className: "text-xs text-slate-300",
+              children: s
+            }, i))]
+          })]
+        }), /*#__PURE__*/_jsxs(Card, {
+          title: "\uD83D\uDC19 GitHub Pages \u2014 Gratuito, para desenvolvedores",
+          children: [/*#__PURE__*/_jsx(Badge, {
+            color: "#6e40c9",
+            children: "GRATUITO"
+          }), /*#__PURE__*/_jsx(Badge, {
+            color: "#22c55e",
+            children: "SEM CART\xC3O"
+          }), /*#__PURE__*/_jsxs("div", {
+            className: "text-xs text-slate-300 space-y-1 mt-2",
+            children: [/*#__PURE__*/_jsxs("p", {
+              children: ["\u2705 Link: ", /*#__PURE__*/_jsx("code", {
+                className: "bg-slate-800 px-1 rounded",
+                children: "usuario.github.io/seu-app"
+              })]
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Integrado ao reposit\xF3rio Git \u2014 atualiza sozinho no push"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Ideal para sites est\xE1ticos (HTML + JS + CSS)"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u26A0\uFE0F Reposit\xF3rio precisa ser p\xFAblico para ser gratuito"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u26A0\uFE0F N\xE3o executa c\xF3digo server-side (sem PHP, Python, Node)"
+            })]
+          }), /*#__PURE__*/_jsxs("div", {
+            className: "mt-2 bg-slate-800/60 rounded-xl p-3",
+            children: [/*#__PURE__*/_jsx("p", {
+              className: "text-[10px] text-slate-400 mb-1",
+              children: "NO APK BUILDER (autom\xE1tico):"
+            }), /*#__PURE__*/_jsx("p", {
+              className: "text-xs text-slate-300",
+              children: "Aba GitHub \u2192 cole seu token \u2192 Publicar Pages \u2192 link gerado em 2 minutos"
+            })]
+          })]
+        }), /*#__PURE__*/_jsxs(Card, {
+          title: "\u25B2 Vercel \u2014 R\xE1pido e gratuito",
+          children: [/*#__PURE__*/_jsx(Badge, {
+            color: "#ffffff",
+            children: "GRATUITO"
+          }), /*#__PURE__*/_jsx(Badge, {
+            color: "#3b82f6",
+            children: "CDN GLOBAL"
+          }), /*#__PURE__*/_jsxs("div", {
+            className: "text-xs text-slate-300 space-y-1 mt-2",
+            children: [/*#__PURE__*/_jsx("p", {
+              children: "\u2705 Extremamente r\xE1pido \u2014 CDN em 70+ pa\xEDses"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Deploy autom\xE1tico via GitHub"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Suporta Next.js, React, Vue, Angular nativamente"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Fun\xE7\xF5es serverless (API) gr\xE1tis at\xE9 100GB"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u26A0\uFE0F Projetos comerciais grandes precisam de plano pago"
+            })]
+          })]
+        }), /*#__PURE__*/_jsxs(Card, {
+          title: "\uD83D\uDD25 Firebase Hosting \u2014 Google, com banco de dados",
+          children: [/*#__PURE__*/_jsx(Badge, {
+            color: "#FFA000",
+            children: "GRATUITO AT\xC9 CERTO LIMITE"
+          }), /*#__PURE__*/_jsxs("div", {
+            className: "text-xs text-slate-300 space-y-1 mt-2",
+            children: [/*#__PURE__*/_jsx("p", {
+              children: "\u2705 Banco de dados em tempo real (Firestore) incluso"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Autentica\xE7\xE3o de usu\xE1rios (Google, email) inclusa"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Ideal para apps que precisam salvar dados do usu\xE1rio"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u26A0\uFE0F Mais complexo para configurar que Netlify"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u26A0\uFE0F Pode gerar custos se ultrapassar o limite gratuito"
+            })]
+          })]
+        }), /*#__PURE__*/_jsxs(Card, {
+          title: "\uD83D\uDCBB Servidor Local \u2014 S\xF3 no seu computador/celular",
+          children: [/*#__PURE__*/_jsx(Badge, {
+            color: "#94a3b8",
+            children: "SEM INTERNET"
+          }), /*#__PURE__*/_jsx(Badge, {
+            color: "#22c55e",
+            children: "GRATUITO"
+          }), /*#__PURE__*/_jsxs("div", {
+            className: "text-xs text-slate-300 space-y-1 mt-2",
+            children: [/*#__PURE__*/_jsx("p", {
+              children: "\u2705 Funciona sem internet \u2014 tudo na sua m\xE1quina"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2705 Ideal para testes antes de publicar"
+            }), /*#__PURE__*/_jsx("p", {
+              children: /*#__PURE__*/_jsx("strong", {
+                children: "Op\xE7\xF5es:"
+              })
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["\u2192 ", /*#__PURE__*/_jsx("code", {
+                className: "bg-slate-800 px-1 rounded",
+                children: "python3 -m http.server 8080"
+              }), " \u2014 abre servidor na porta 8080"]
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["\u2192 ", /*#__PURE__*/_jsx("code", {
+                className: "bg-slate-800 px-1 rounded",
+                children: "npx serve dist/"
+              }), " \u2014 serve a pasta dist/"]
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u2192 XAMPP \u2014 painel visual, f\xE1cil para iniciante"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "\u26A0\uFE0F S\xF3 voc\xEA acessa \u2014 n\xE3o funciona para compartilhar"
+            })]
+          })]
+        }), /*#__PURE__*/_jsxs("div", {
+          className: "bg-slate-900/80 border border-slate-700 rounded-2xl p-4",
+          children: [/*#__PURE__*/_jsx("p", {
+            className: "text-xs font-bold text-slate-400 tracking-widest mb-3",
+            children: "\uD83D\uDCCA COMPARATIVO R\xC1PIDO"
+          }), /*#__PURE__*/_jsx("div", {
+            className: "overflow-x-auto",
+            children: /*#__PURE__*/_jsxs("table", {
+              className: "w-full text-xs",
+              children: [/*#__PURE__*/_jsx("thead", {
+                children: /*#__PURE__*/_jsxs("tr", {
+                  className: "text-slate-500",
+                  children: [/*#__PURE__*/_jsx("th", {
+                    className: "text-left pb-2",
+                    children: "Servidor"
+                  }), /*#__PURE__*/_jsx("th", {
+                    className: "text-center pb-2",
+                    children: "Gr\xE1tis"
+                  }), /*#__PURE__*/_jsx("th", {
+                    className: "text-center pb-2",
+                    children: "Banco"
+                  }), /*#__PURE__*/_jsx("th", {
+                    className: "text-center pb-2",
+                    children: "F\xE1cil"
+                  }), /*#__PURE__*/_jsx("th", {
+                    className: "text-center pb-2",
+                    children: "Ideal para"
+                  })]
+                })
+              }), /*#__PURE__*/_jsx("tbody", {
+                className: "space-y-1",
+                children: [["Netlify", "✅", "❌", "⭐⭐⭐", "Site estático, PWA"], ["GitHub Pages", "✅", "❌", "⭐⭐", "Portfolio, docs"], ["Vercel", "✅", "❌", "⭐⭐⭐", "Next.js, React"], ["Firebase", "🟡", "✅", "⭐⭐", "App com usuários"], ["Local", "✅", "✅", "⭐", "Só testes"]].map(([name, free, db, easy, use]) => /*#__PURE__*/_jsxs("tr", {
+                  className: "border-t border-slate-800",
+                  children: [/*#__PURE__*/_jsx("td", {
+                    className: "py-1.5 font-semibold text-slate-300",
+                    children: name
+                  }), /*#__PURE__*/_jsx("td", {
+                    className: "text-center",
+                    children: free
+                  }), /*#__PURE__*/_jsx("td", {
+                    className: "text-center",
+                    children: db
+                  }), /*#__PURE__*/_jsx("td", {
+                    className: "text-center",
+                    children: easy
+                  }), /*#__PURE__*/_jsx("td", {
+                    className: "text-slate-400 pl-2",
+                    children: use
+                  })]
+                }, name))
+              })]
+            })
+          })]
+        })]
+      }), tab === "apk" && /*#__PURE__*/_jsxs(_Fragment, {
+        children: [/*#__PURE__*/_jsxs("div", {
+          className: "bg-violet-900/20 border border-violet-700/40 rounded-2xl p-4",
+          children: [/*#__PURE__*/_jsx("p", {
+            className: "text-xs text-violet-300 font-semibold mb-1",
+            children: "\uD83D\uDCA1 L\xF3gica b\xE1sica"
+          }), /*#__PURE__*/_jsxs("p", {
+            className: "text-sm text-slate-300 leading-relaxed",
+            children: ["Um APK Android \xE9 basicamente um ZIP com seus arquivos web dentro. Para recriar um APK voc\xEA s\xF3 precisa: ", /*#__PURE__*/_jsx("strong", {
+              children: "1)"
+            }), " ter os arquivos do seu site", /*#__PURE__*/_jsx("strong", {
+              children: " 2)"
+            }), " usar o APK Builder para empacot\xE1-los."]
+          })]
+        }), /*#__PURE__*/_jsx(Card, {
+          title: "\uD83D\uDCCB Fluxo completo \u2014 do zero ao APK",
+          children: [{
+            n: "1",
+            t: "Tenha os arquivos do site",
+            d: "A pasta dist/ gerada pelo Vite/React/Vue, ou um ZIP do site. Se já tem um APK antigo, pode importar ele direto no APK Builder — ele extrai os arquivos de dentro."
+          }, {
+            n: "2",
+            t: "Abra o APK Builder",
+            d: "Acesse a aba Importar. Arraste o APK antigo (.apk) OU a pasta dist (.zip). O Builder analisa e limpa automaticamente."
+          }, {
+            n: "3",
+            t: "Escolha o nome",
+            d: "O Builder sugere nomes baseados no que detectou. Você digita o que quiser e clica Aplicar. O ID (com.meuapp.nome) é gerado automaticamente."
+          }, {
+            n: "4",
+            t: "Configure na aba Exportar",
+            d: "Defina: nome do app, versão, cor do tema, ícone (opcional). Tudo tem valores padrão — pode deixar como está e funciona."
+          }, {
+            n: "5",
+            t: "Gerar APK",
+            d: "Clique 'Gerar Pacote Android'. Baixa um ZIP com a estrutura do projeto Android pronta para compilar no Android Studio ou via GitHub Actions (automático)."
+          }, {
+            n: "6",
+            t: "Compilar via GitHub (sem PC potente)",
+            d: "Aba GitHub → cole seu token → Publicar no GitHub → o workflow GitHub Actions compila o APK na nuvem gratuitamente → baixa o .apk pronto."
+          }].map(s => /*#__PURE__*/_jsxs("div", {
+            className: "flex gap-3 py-2 border-t border-slate-800 first:border-0",
+            children: [/*#__PURE__*/_jsx("div", {
+              className: "w-7 h-7 rounded-full flex items-center justify-center text-sm font-black shrink-0 mt-0.5",
+              style: {
+                background: V + "30",
+                color: V
+              },
+              children: s.n
+            }), /*#__PURE__*/_jsxs("div", {
+              children: [/*#__PURE__*/_jsx("p", {
+                className: "text-sm font-semibold text-slate-200",
+                children: s.t
+              }), /*#__PURE__*/_jsx("p", {
+                className: "text-xs text-slate-400 mt-0.5 leading-relaxed",
+                children: s.d
+              })]
+            })]
+          }, s.n))
+        }), /*#__PURE__*/_jsx(Card, {
+          title: "\u267B\uFE0F Recriar um APK existente (editar e regerar)",
+          children: /*#__PURE__*/_jsxs("div", {
+            className: "text-xs text-slate-300 space-y-2",
+            children: [/*#__PURE__*/_jsxs("p", {
+              children: [/*#__PURE__*/_jsx("strong", {
+                children: "Situa\xE7\xE3o:"
+              }), " voc\xEA tem um APK mas quer mudar algo (nome, logo, c\xF3digo)"]
+            }), /*#__PURE__*/_jsxs("div", {
+              className: "bg-slate-800/60 rounded-xl p-3 space-y-1",
+              children: [/*#__PURE__*/_jsx("p", {
+                className: "text-[10px] text-violet-300 font-bold",
+                children: "PASSO A PASSO:"
+              }), /*#__PURE__*/_jsxs("p", {
+                children: ["1. APK Builder \u2192 Importar \u2192 arraste o ", /*#__PURE__*/_jsx("code", {
+                  className: "bg-slate-700 px-1 rounded",
+                  children: ".apk"
+                })]
+              }), /*#__PURE__*/_jsxs("p", {
+                children: ["2. O Builder extrai os arquivos da pasta ", /*#__PURE__*/_jsx("code", {
+                  className: "bg-slate-700 px-1 rounded",
+                  children: "assets/public/"
+                }), " do APK"]
+              }), /*#__PURE__*/_jsx("p", {
+                children: "3. A an\xE1lise autom\xE1tica mostra o que foi encontrado e remove arquivos desnecess\xE1rios"
+              }), /*#__PURE__*/_jsx("p", {
+                children: "4. Voc\xEA escolhe o novo nome se quiser mudar"
+              }), /*#__PURE__*/_jsx("p", {
+                children: "5. Aba Exportar \u2192 ajuste o que quiser \u2192 Gerar Pacote"
+              }), /*#__PURE__*/_jsx("p", {
+                children: "6. Novo APK gerado com as mudan\xE7as"
+              })]
+            })]
+          })
+        }), /*#__PURE__*/_jsx(Card, {
+          title: "\u26A0\uFE0F Problemas comuns e solu\xE7\xF5es",
+          children: [{
+            p: "APK instalado mas tela branca",
+            s: "O app está tentando carregar de uma URL remota que está offline. Solução: use o modo offline (arquivos locais dentro do APK)."
+          }, {
+            p: "Erro 'INSTALL_FAILED_VERIFICATION'",
+            s: "Configurações do celular → Segurança → Instalar apps de fontes desconhecidas → Ativar para seu gerenciador de arquivos."
+          }, {
+            p: "App instala mas não abre",
+            s: "O arquivo APK pode estar corrompido. Extraia o ZIP e certifique que o .apk não está incompleto (deve ter mais de 5MB)."
+          }, {
+            p: "API não funciona no APK",
+            s: "As APIs bloqueiam requisições de apps Android por CORS. Use um proxy gratuito (allorigins.win, corsproxy.io) — já injetado automaticamente no APK Builder."
+          }, {
+            p: "Não consigo compilar",
+            s: "Use o fluxo GitHub Actions da aba GitHub — compila na nuvem, sem precisar do seu computador."
+          }].map(s => /*#__PURE__*/_jsxs("div", {
+            className: "py-2 border-t border-slate-800 first:border-0",
+            children: [/*#__PURE__*/_jsxs("p", {
+              className: "text-xs font-semibold text-amber-300",
+              children: ["\u26A0\uFE0F ", s.p]
+            }), /*#__PURE__*/_jsxs("p", {
+              className: "text-xs text-slate-400 mt-0.5",
+              children: ["\u2705 ", s.s]
+            })]
+          }, s.p))
+        })]
+      }), tab === "proxies" && /*#__PURE__*/_jsxs(_Fragment, {
+        children: [/*#__PURE__*/_jsxs("div", {
+          className: "bg-violet-900/20 border border-violet-700/40 rounded-2xl p-4",
+          children: [/*#__PURE__*/_jsx("p", {
+            className: "text-xs text-violet-300 font-semibold mb-1",
+            children: "O que \xE9 CORS e por que importa?"
+          }), /*#__PURE__*/_jsxs("p", {
+            className: "text-sm text-slate-300 leading-relaxed",
+            children: ["Quando um APK tenta chamar uma API externa (ex: Groq, Google, qualquer site), o servidor da API bloqueia com um erro chamado CORS \u2014 uma regra de seguran\xE7a. Um ", /*#__PURE__*/_jsx("strong", {
+              children: "proxy"
+            }), " \xE9 um intermedi\xE1rio que faz a chamada por voc\xEA, contornando o bloqueio."]
+          })]
+        }), /*#__PURE__*/_jsxs(Card, {
+          title: "\uD83C\uDD93 Proxies gratuitos j\xE1 integrados no SK",
+          children: [[{
+            name: "allorigins.win",
+            url: "api.allorigins.win/raw?url=",
+            limit: "Sem limite declarado",
+            use: "Geral — funciona para a maioria dos sites"
+          }, {
+            name: "corsproxy.io",
+            url: "corsproxy.io/?",
+            limit: "Uso justo",
+            use: "Rápido, bom para APIs REST"
+          }, {
+            name: "codetabs.com",
+            url: "api.codetabs.com/v1/proxy?quest=",
+            limit: "1000 req/dia",
+            use: "Backup quando os outros falham"
+          }].map(p => /*#__PURE__*/_jsxs("div", {
+            className: "py-2 border-t border-slate-800 first:border-0",
+            children: [/*#__PURE__*/_jsxs("div", {
+              className: "flex items-center gap-2",
+              children: [/*#__PURE__*/_jsx("span", {
+                className: "text-xs font-bold text-green-400",
+                children: p.name
+              }), /*#__PURE__*/_jsx(Badge, {
+                color: "#22c55e",
+                children: "GR\xC1TIS"
+              })]
+            }), /*#__PURE__*/_jsxs("p", {
+              className: "text-[11px] text-slate-400 mt-0.5",
+              children: ["Uso: ", p.url]
+            }), /*#__PURE__*/_jsxs("p", {
+              className: "text-[11px] text-slate-500",
+              children: ["Limite: ", p.limit, " \xB7 ", p.use]
+            })]
+          }, p.name)), /*#__PURE__*/_jsxs("div", {
+            className: "bg-slate-800/60 rounded-xl p-3 mt-2",
+            children: [/*#__PURE__*/_jsx("p", {
+              className: "text-[10px] text-violet-300 font-bold mb-1",
+              children: "COMO FUNCIONA NO APK SK:"
+            }), /*#__PURE__*/_jsx("p", {
+              className: "text-xs text-slate-300",
+              children: "O fetch interceptor injeta automaticamente um dos 3 proxies aleatoriamente a cada chamada. Se um falhar, voc\xEA pode tentar novamente e outro proxy ser\xE1 usado."
+            })]
+          })]
+        }), /*#__PURE__*/_jsx(Card, {
+          title: "\uD83E\uDD16 APIs de IA gratuitas dispon\xEDveis",
+          children: [{
+            name: "Groq",
+            key: "gsk_...",
+            models: "llama-3.3-70b, mixtral-8x7b, gemma2-9b",
+            limit: "14.400 req/dia gratuito",
+            url: "console.groq.com"
+          }, {
+            name: "Google Gemini",
+            key: "AIza...",
+            models: "gemini-1.5-flash, gemini-pro",
+            limit: "60 req/min gratuito",
+            url: "aistudio.google.com"
+          }, {
+            name: "OpenRouter",
+            key: "sk-or-...",
+            models: "vários modelos free",
+            limit: "Depende do modelo",
+            url: "openrouter.ai"
+          }].map(a => /*#__PURE__*/_jsxs("div", {
+            className: "py-2 border-t border-slate-800 first:border-0",
+            children: [/*#__PURE__*/_jsxs("div", {
+              className: "flex items-center gap-2",
+              children: [/*#__PURE__*/_jsx("span", {
+                className: "text-xs font-bold text-slate-200",
+                children: a.name
+              }), /*#__PURE__*/_jsx(Badge, {
+                color: "#8B5CF6",
+                children: "IA"
+              }), /*#__PURE__*/_jsx(Badge, {
+                color: "#22c55e",
+                children: "GR\xC1TIS"
+              })]
+            }), /*#__PURE__*/_jsxs("p", {
+              className: "text-[11px] text-slate-400",
+              children: ["Chave: ", /*#__PURE__*/_jsx("code", {
+                className: "bg-slate-800 px-1 rounded",
+                children: a.key
+              })]
+            }), /*#__PURE__*/_jsxs("p", {
+              className: "text-[11px] text-slate-400",
+              children: ["Modelos: ", a.models]
+            }), /*#__PURE__*/_jsxs("p", {
+              className: "text-[11px] text-slate-500",
+              children: ["Limite: ", a.limit]
+            }), /*#__PURE__*/_jsxs("button", {
+              onClick: () => window.open(`https://${a.url}`, "_blank"),
+              className: "text-[10px] text-violet-400 hover:underline mt-0.5",
+              children: ["\u2192 ", a.url]
+            })]
+          }, a.name))
+        }), /*#__PURE__*/_jsx(Card, {
+          title: "\uD83D\uDD11 Onde configurar as chaves no SK Jur\xEDdico",
+          children: /*#__PURE__*/_jsxs("div", {
+            className: "text-xs text-slate-300 space-y-1",
+            children: [/*#__PURE__*/_jsxs("p", {
+              children: ["1. Menu lateral \u2192 ", /*#__PURE__*/_jsx("strong", {
+                children: "\u2699\uFE0F Configura\xE7\xF5es"
+              })]
+            }), /*#__PURE__*/_jsxs("p", {
+              children: ["2. Cole sua chave Groq no campo ", /*#__PURE__*/_jsx("em", {
+                children: "\"Chave Groq\""
+              })]
+            }), /*#__PURE__*/_jsx("p", {
+              children: "3. Clique em Salvar \u2014 a chave fica no localStorage (no seu dispositivo)"
+            }), /*#__PURE__*/_jsx("p", {
+              children: "4. A Iara e o Assistente Jur\xEDdico usam automaticamente"
+            }), /*#__PURE__*/_jsx("div", {
+              className: "bg-amber-900/20 border border-amber-700/30 rounded-xl p-2 mt-2",
+              children: /*#__PURE__*/_jsx("p", {
+                className: "text-[11px] text-amber-300",
+                children: "\u26A0\uFE0F A chave fica salva LOCALMENTE. Ningu\xE9m mais tem acesso. Se limpar os dados do browser/app, a chave \xE9 apagada \u2014 guarde ela num lugar seguro (ex: no Di\xE1rio da Iara)."
+              })
+            })]
+          })
+        })]
+      }), tab === "resumo" && /*#__PURE__*/_jsxs(_Fragment, {
+        children: [/*#__PURE__*/_jsxs("div", {
+          className: "bg-violet-900/20 border border-violet-700/40 rounded-2xl p-4",
+          children: [/*#__PURE__*/_jsx("p", {
+            className: "text-sm font-bold text-violet-300 mb-2",
+            children: "\u26A1 Tudo que voc\xEA precisa saber em 2 minutos"
+          }), /*#__PURE__*/_jsx("p", {
+            className: "text-xs text-slate-300 leading-relaxed",
+            children: "Maikon, aqui est\xE1 o resumo de como tudo se encaixa no seu fluxo de trabalho."
+          })]
+        }), [{
+          icon: "🌐",
+          title: "Publicar um site grátis",
+          steps: ["1. Gere o build do projeto (pasta dist/)", "2. Acesse netlify.com → faça login com Google", "3. Arraste a pasta dist/ para a área de deploy", "4. Link público criado em 30 segundos"],
+          tip: "Use esse link no APK Builder para criar o APK"
+        }, {
+          icon: "📱",
+          title: "Gerar um APK novo (ou recriar)",
+          steps: ["1. Abra o APK Builder (aba Importar)", "2. Arraste o .apk antigo OU o ZIP do dist/", "3. Análise automática + escolha o nome", "4. Aba Exportar → Gerar Pacote", "5. GitHub Actions compila o APK na nuvem"],
+          tip: "O APK gerado instala direto no Android"
+        }, {
+          icon: "🤖",
+          title: "IA funcionar no APK (chave Groq)",
+          steps: ["1. Acesse console.groq.com → crie conta grátis", "2. Crie uma API Key (começa com gsk_...)", "3. No app: ⚙️ Configurações → cole a chave Groq", "4. Pronto — Iara e Assistente Jurídico funcionam"],
+          tip: "14.400 requisições por dia grátis"
+        }, {
+          icon: "🔌",
+          title: "API bloqueada (erro CORS no APK)",
+          steps: ["1. Já está resolvido — fetch interceptor está injetado", "2. Usa 3 proxies gratuitos em rotação automática", "3. Se falhar: tente novamente (outro proxy é escolhido)", "4. Última opção: verifique sua conexão de internet"],
+          tip: "allorigins · corsproxy · codetabs — todos gratuitos"
+        }].map(s => /*#__PURE__*/_jsxs("div", {
+          className: "bg-card border border-slate-700 rounded-2xl p-4 space-y-2",
+          children: [/*#__PURE__*/_jsxs("p", {
+            className: "text-sm font-bold",
+            children: [s.icon, " ", s.title]
+          }), /*#__PURE__*/_jsx("div", {
+            className: "space-y-0.5",
+            children: s.steps.map((step, i) => /*#__PURE__*/_jsx("p", {
+              className: "text-xs text-slate-300",
+              children: step
+            }, i))
+          }), /*#__PURE__*/_jsx("div", {
+            className: "bg-violet-900/20 rounded-xl px-3 py-1.5",
+            children: /*#__PURE__*/_jsxs("p", {
+              className: "text-[11px] text-violet-300",
+              children: ["\uD83D\uDCA1 ", s.tip]
+            })
+          })]
+        }, s.title)), /*#__PURE__*/_jsxs("div", {
+          className: "bg-card border rounded-2xl p-4 text-center space-y-1",
+          children: [/*#__PURE__*/_jsx("p", {
+            className: "text-sm font-bold",
+            style: {
+              color: V
+            },
+            children: "Maikon, voc\xEA consegue. \uD83D\uDC9C"
+          }), /*#__PURE__*/_jsxs("p", {
+            className: "text-xs text-muted-foreground",
+            children: ["Cada APK gerado \xE9 uma vit\xF3ria. Guarde os ZIPs no Google Drive.", /*#__PURE__*/_jsx("br", {}), "Qualquer d\xFAvida, a Iara ou o Assistente Jur\xEDdico est\xE3o aqui."]
+          })]
+        })]
+      })]
+    })]
+  });
+}</script>
+<script type="module">const L=["guia.tsx"],U={};for(const p of L){let t=document.querySelector('script[data-p="'+CSS.escape(p)+'"]').textContent;t=t.replace(/(["'])sk-mod:([^"']+)\1/g,(a,q,d)=>q+(U[d]||"data:text/javascript,")+q);U[p]=URL.createObjectURL(new Blob([t],{type:"text/javascript"}))}const B="import * as M from \"sk-mod:guia.tsx\";import { createRoot } from \"react-dom/client\";import { jsx } from \"react/jsx-runtime\";const C = M.default || Object.values(M).find((v) => typeof v === \"function\");if (!C) throw new Error(\"Este arquivo não exporta nenhuma tela (componente).\");createRoot(document.getElementById(\"root\")).render(jsx(C, {}));".replace(/(["'])sk-mod:([^"']+)\1/g,(a,q,d)=>q+U[d]+q);import(URL.createObjectURL(new Blob([B],{type:"text/javascript"}))).catch(e=>window.__aviso("❌ "+e.message));</script>
+</body>
+</html>
